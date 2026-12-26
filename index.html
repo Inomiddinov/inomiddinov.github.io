@@ -1,29 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Inomiddinov — developer portfolio, Linux projects and open-source software.">
-<meta name="theme-color" content="#101715"><title>Inomiddinov — Open-source developer</title>
-<style>
-:root{color-scheme:dark;--bg:#101715;--panel:#17221e;--line:#30433a;--text:#ecf5ef;--muted:#a7bcb1;--accent:#b7ef93;--radius:18px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}a:hover{color:var(--accent)}.wrap{max-width:1080px;margin:auto;padding:0 28px}.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{font-weight:800;letter-spacing:-.04em}.mark{color:var(--accent);margin-right:.45em}.navlinks{display:flex;gap:22px;font-size:14px;color:var(--muted)}.hero{padding:104px 0 80px;display:grid;grid-template-columns:1.5fr 1fr;gap:50px;align-items:center}.eyebrow{font:600 13px/1.4 ui-monospace,monospace;color:var(--accent);letter-spacing:.08em}.hero h1{font-size:clamp(42px,7vw,84px);line-height:1.02;letter-spacing:-.075em;margin:15px 0 25px}.hero h1 span{color:var(--accent)}.intro{font-size:20px;color:var(--muted);max-width:570px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}.button{display:inline-flex;padding:11px 18px;border:1px solid var(--line);border-radius:8px;font-weight:700}.primary{background:var(--accent);color:#142217;border-color:var(--accent)}.primary:hover{color:#142217;background:#d2f9b8}.terminal{border:1px solid var(--line);background:#131e18;border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 70px #0004}.terminal-head{display:flex;align-items:center;gap:7px;padding:14px;border-bottom:1px solid var(--line);font:12px ui-monospace,monospace;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#557267}.terminal-head span:last-child{margin-left:auto}.terminal pre{white-space:pre-wrap;word-break:break-word;font:14px/1.8 ui-monospace,monospace;margin:0;padding:24px;color:var(--muted)}.terminal b{color:var(--accent)}.section{padding:50px 0;border-top:1px solid var(--line)}.section h2{font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-.055em;margin:0 0 24px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.project{border:1px solid var(--line);border-radius:var(--radius);padding:25px;background:var(--panel);display:flex;flex-direction:column;min-height:245px;transition:border-color .2s,transform .2s}.project:hover{border-color:var(--accent);transform:translateY(-3px);color:var(--text)}.project h3{font-size:26px;letter-spacing:-.04em;margin:0 0 10px}.project p{margin:0 0 24px;color:var(--muted)}.meta{font:12px ui-monospace,monospace;color:var(--accent);margin-bottom:16px}.link{margin-top:auto;font-weight:700;color:var(--accent)}.about{display:grid;grid-template-columns:1fr 1fr;gap:32px}.about p{margin:0;color:var(--muted);font-size:18px}.topics{display:flex;flex-wrap:wrap;align-content:center;gap:8px}.topics span{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--muted);font-size:13px}.footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:14px;padding:30px 0 45px;border-top:1px solid var(--line)}@media(max-width:750px){.hero{grid-template-columns:1fr;padding:65px 0 45px;gap:30px}.cards,.about{grid-template-columns:1fr}.navlinks{gap:12px}.wrap{padding:0 20px}}@media(max-width:390px){.nav{flex-wrap:wrap}.hero h1{font-size:40px}.terminal pre{font-size:12px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project{transition:none}}
-</style></head>
-<body><div class="wrap"><header class="nav"><a class="brand" href="#"><span class="mark">/</span>inomiddinov</a><nav class="navlinks" aria-label="Main navigation"><a href="#projects">Projects</a><a href="#about">About</a><a href="https://github.com/Inomiddinov">GitHub ↗</a></nav></header>
-<main><section class="hero"><div><div class="eyebrow">LINUX · OPEN SOURCE · SOFTWARE</div><h1>Building tools<br>for a more<br><span>open world.</span></h1><p class="intro">Hi, I'm Inomiddinov. I work on Linux desktop software, operating systems, and developer tools.</p><div class="actions"><a class="button primary" href="#projects">Explore my projects ↓</a><a class="button" href="https://github.com/Inomiddinov">GitHub profile ↗</a></div></div><div class="terminal"><div class="terminal-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>developer@localhost</span></div><pre><b>$ whoami</b>
-inomiddinov
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Og‘abek Inomiddinov — Software Developer</title>
+<meta name="description" content="I’m Og‘abek Inomiddinov, a software developer from Uzbekistan. Explore my Linux projects, including Ryoku Control Center, ReleaseGuard and NEXORA OS.">
+<meta name="theme-color" content="#071315">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23071315'/%3E%3Cpath fill='%23ffc67b' d='M2 32 18 6l15 26h-6L18 16 8 32zm11 0 5-9 5 9zm14-15 3-5 10 20h-4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="mark" viewBox="0 0 50 35"><path fill="currentColor" stroke="none" d="M0 32 18.7 2l6.1 9.8-3.3 5.3-2.8-4.6L6.8 32zm13.1 0L30.6 3.6 48.3 32H30.7l-3.4-5.5h10.9l-7.6-12.3L19.8 32z"/></symbol>
+<symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.03 1.78 2.72 1.27 3.39.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19A11.1 11.1 0 0 1 12 6.25c.99 0 1.98.13 2.91.39 2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.06.79 2.15v3.21c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.4" ry="9.6"/><path d="M2.4 12h19.2"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M2 10 22 2l-7 20-4.2-8.8zM10.8 13.2 22 2"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="1.8" y="4" width="20.4" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#work">Skip to projects</a>
+<header>
+<div class="wrap mast">
+<a class="brand" href="#home" aria-label="Og‘abek Inomiddinov, home"><svg aria-hidden="true"><use href="#mark"/></svg>Og‘abek<span>.</span></a>
+<button class="menu only-mobile" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+<nav id="nav" aria-label="Main"><a href="#home" aria-current="location">Home</a><a href="#work">Work</a><a href="#about">About</a><a class="only-mobile" href="#contact">Contact</a></nav>
+<a class="pill talk" href="#contact">Let’s talk <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+</div>
+</header>
+<main>
+<section class="hero" id="home" aria-labelledby="name">
+<div class="landscape" aria-hidden="true">
+<img alt="" src="assets/summit.webp" class="active" fetchpriority="high">
+<img alt="" src="assets/dunes.webp">
+<img alt="" src="assets/night.webp">
+</div>
+<div class="wrap intro">
+<p class="kicker">Software developer</p>
+<h1 id="name">Og‘abek<br>Inomiddinov<span>.</span></h1>
+<p class="lead">I build open-source software for Linux, from desktop interfaces to developer tools.</p>
+<div class="actions">
+<a class="pill primary" href="#work">View my work <svg class="down" aria-hidden="true"><use href="#arr"/></svg></a>
+<a class="pill secondary" href="https://github.com/Inomiddinov" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+</div>
+</div>
+<div class="wrap bar">
+<div class="place"><svg aria-hidden="true"><use href="#globe"/></svg>Uzbekistan<i></i><time></time></div>
+<div class="scenes" role="group" aria-label="Landscape backgrounds">
+<span class="sr" aria-live="polite" id="scene-name">Alpine sunset</span>
+<span class="step" aria-hidden="true">01</span><span class="track" aria-hidden="true"></span><span class="total" aria-hidden="true">03</span>
+<button class="circle previous" aria-label="Previous landscape"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+<button class="circle next" aria-label="Next landscape"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+</div>
+</div>
+</section>
+<section class="wrap block" id="work" aria-labelledby="selected">
+<p class="kicker">Projects</p>
+<div class="heading"><h2 id="selected">Selected work<span>.</span></h2><a class="quiet" href="https://github.com/Inomiddinov?tab=repositories" target="_blank" rel="noopener">All repositories <svg aria-hidden="true"><use href="#up-right"/></svg></a></div>
+<div class="projects">
+<article>
+<div class="visual studio"><img src="assets/ryoku.webp" alt="Theme editor in the Ryoku browser preview" loading="lazy"></div>
+<div class="tags">Rust &nbsp; / &nbsp; Tauri 2</div>
+<h3><button aria-haspopup="dialog">Ryoku Control Center<svg aria-hidden="true"><use href="#up-right"/></svg></button></h3>
+<p>A single place to monitor system load, change desktop settings and back up configurations on Arch Linux and CachyOS.</p>
+<template>
+<p>On a Hyprland desktop, changing a theme can mean editing several configuration files. I wanted a way to try a new look and keep a copy of the old setup close at hand.</p>
+<p>Ryoku brings theme controls, package information and system monitoring into one window. The image shows the Sakura palette in the browser preview. Live readings and system changes require the Linux app, which is still in testing.</p>
+<a class="pill primary" href="https://github.com/Inomiddinov/ryoku-control-center" target="_blank" rel="noopener">View on GitHub <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+</template></article>
+<article>
+<div class="visual scan" aria-label="ReleaseGuard comparison of two Ryoku builds" role="img">
+<div class="terminal"><div><b></b><b></b><b></b><span>releaseguard</span></div>
+<code><em>$</em> releaseguard compare<br><br>Target &nbsp;&nbsp; GLIBC 2.35<br><br><strong>BEFORE &nbsp; 55 files above target</strong><br><em>AFTER &nbsp;&nbsp; 0 files above target</em></code></div></div>
+<div class="tags">Rust &nbsp; / &nbsp; GitHub Actions</div>
+<h3><button aria-haspopup="dialog">ReleaseGuard<svg aria-hidden="true"><use href="#up-right"/></svg></button></h3>
+<p>A command-line tool that catches Linux compatibility problems in AppImages before a release goes out.</p>
+<template>
+<p>Ryoku built successfully, but an independent test on an older Ubuntu system failed. Some files in the AppImage needed a newer version of glibc than the system provided.</p>
+<p>I built ReleaseGuard to check those requirements without running the app. It lists each file that exceeds a chosen version limit and can stop a release in GitHub Actions.</p>
+<p>On the original Ryoku build, 55 files exceeded glibc 2.35. A test build made on Ubuntu 22.04 brought that number down to zero. This checks one dependency, so a launch test still matters.</p>
+<a class="pill primary" href="https://github.com/Inomiddinov/releaseguard/blob/main/docs/ryoku-case-study.md" target="_blank" rel="noopener">Read the case study <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+<a class="quiet" href="https://github.com/Inomiddinov/releaseguard" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+</template></article>
+<article>
+<div class="visual nexora"><img src="assets/estuary.webp" alt="NEXORA OS Estuary wallpaper" loading="lazy"><div><svg viewBox="0 0 96 96" stroke="none" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#142529"/><path d="M16 72V48l20-30 13 19-10 15-4-6z" fill="#c3efe0"/><path d="m35 60 15-23 11 16 19-29v24L60 78 47 59l-4 6z" fill="#72cfbc"/></svg>NEXORA OS</div></div>
+<div class="tags">Arch Linux &nbsp; / &nbsp; Qt &nbsp; / &nbsp; Hyprland</div>
+<h3><button aria-haspopup="dialog">NEXORA OS<svg aria-hidden="true"><use href="#up-right"/></svg></button></h3>
+<p>An Arch-based Linux distribution in development for laptops and convertibles, with controls designed for touch.</p>
+<template>
+<p>When a laptop folds into a tablet, the keyboard and trackpad move out of reach. NEXORA OS explores how an Arch desktop can work in both modes.</p>
+<p>The live environment combines Hyprland with a touch-friendly Qt control center and a graphical installer built around Archinstall. The project includes installation guides in English and Uzbek and is still in alpha.</p>
+<a class="pill primary" href="https://github.com/Inomiddinov/Nexora-OS" target="_blank" rel="noopener">View on GitHub <svg aria-hidden="true"><use href="#up-right"/></svg></a>
+</template></article>
+</div>
+</section>
+<section id="about" class="wrap block split" aria-labelledby="about-title">
+<div><p class="kicker">About me</p><h2 id="about-title">Hi, I’m Og‘abek<span>.</span></h2></div>
+<div class="bio">
+<p>I’m a software developer from Uzbekistan. I work on the parts of Linux that people interact with every day, from the settings they change to the packages they install.</p>
+<p>My projects often start with a problem I run into myself. When an early build of Ryoku wouldn’t open on an older version of Ubuntu, I wrote ReleaseGuard to catch the same issue before my next release.</p>
+<p>I also write in Uzbek and English. You can follow the <a href="https://github.com/Inomiddinov/Nexora-OS/blob/master/docs/INSTALL.uz.md" target="_blank" rel="noopener">NEXORA installation guide in Uzbek</a> alongside its <a href="https://github.com/Inomiddinov/Nexora-OS/blob/master/docs/INSTALL.en.md" target="_blank" rel="noopener">English edition</a>.</p>
+</div>
+</section>
+<section id="contact" aria-labelledby="contact-title">
+<div class="wrap block split">
+<div><p class="kicker">Contact</p><h2 id="contact-title">Let’s talk<span>.</span></h2><p>Have a project in mind or a question about my work?</p></div>
+<div class="channels">
+<a href="https://t.me/Inom1dd1nov" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#plane"/></svg>Telegram <small>@Inom1dd1nov</small><svg aria-hidden="true"><use href="#up-right"/></svg></a>
+<a href="mailto:inomiddinovogabek29@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Gmail <small>inomiddinovogabek29@gmail.com</small><svg aria-hidden="true"><use href="#up-right"/></svg></a>
+<a href="https://github.com/Inomiddinov" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#git"/></svg>GitHub <small>Inomiddinov</small><svg aria-hidden="true"><use href="#up-right"/></svg></a>
+</div>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>© <span id="year"></span> Og‘abek Inomiddinov</span><a href="#home" class="quiet">Back to top <svg aria-hidden="true" class="up"><use href="#arr"/></svg></a></footer>
+<dialog aria-labelledby="detail-title"><div class="dialog-wrap">
+<button class="circle close" aria-label="Close project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button><div id="detail"></div></div></dialog>
+<script src="script.js"></script>
 
-<b>$ ls ~/projects</b>
-nexora-os
-ryoku-control-center
-releaseguard
-
-<b>$ cat interests.txt</b>
-Linux • Rust • Open source
-Build. Learn. Contribute.</pre></div></section>
-<section class="section" id="projects"><h2>Selected projects</h2><div class="cards">
-<a class="project" href="https://github.com/Inomiddinov/Nexora-OS"><div class="meta">LINUX DISTRIBUTION · ALPHA</div><h3>Nexora OS</h3><p>An Arch-based Linux distribution in development for laptops and convertibles, with a Hyprland desktop and a graphical installer. Alpha testing is focused on virtual machines.</p><span class="link">Explore repository ↗</span></a>
-<a class="project" href="https://github.com/Inomiddinov/ryoku-control-center"><div class="meta">RUST · TAURI · TESTING</div><h3>Ryoku Control Center</h3><p>A desktop utility for Arch Linux and CachyOS to explore system load, manage settings, inspect packages, and back up desktop configuration.</p><span class="link">Explore repository ↗</span></a>
-<a class="project" href="https://github.com/Inomiddinov/releaseguard"><div class="meta">RUST · DEVELOPER TOOLS</div><h3>ReleaseGuard</h3><p>A static compatibility scanner and CI gate that detects AppImage glibc requirements before a release, without executing the inspected app.</p><span class="link">Explore repository ↗</span></a>
-<a class="project" href="https://github.com/Inomiddinov/Ferps-ai-Pro"><div class="meta">AI · WEB DEVELOPMENT</div><h3>FerPS AI Pro</h3><p>An experimental AI Studio web application. Explore the project source and local development instructions on GitHub.</p><span class="link">Explore repository ↗</span></a>
-</div></section>
-<section class="section" id="about"><h2>About me</h2><div class="about"><p>I'm a developer exploring how open-source software can make everyday computing better. I enjoy building Linux tools, experimenting with operating systems, and learning from the developer community.</p><div class="topics" aria-label="Areas of interest"><span>Linux</span><span>Rust</span><span>Hyprland</span><span>Arch Linux</span><span>Desktop software</span><span>Open source</span></div></div><div class="actions"><a class="button" href="https://github.com/Inomiddinov?tab=repositories">All repositories ↗</a></div></section></main>
-<footer class="footer"><span>© 2026 Inomiddinov</span><a href="https://github.com/Inomiddinov">Connect on GitHub ↗</a></footer></div></body></html>
+</body>
+</html>
