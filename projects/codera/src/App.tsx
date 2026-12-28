@@ -31,7 +31,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { courses, totalLessons, lessonKey } from "./data";
+import { courses, totalLessons, lessonKey, getDailyChallenge } from "./data";
 import type { Course } from "./data";
 import { readProgress, streak, todayKey } from "./storage";
 import { runCode } from "./runner";
@@ -128,9 +128,22 @@ function App() {
   const [choice, setChoice] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [settings, setSettings] = useState(false);
-  const [daily, setDaily] = useState<number | null>(null);
-  const [dailyChecked, setDailyChecked] = useState(false);
-  const [code, setCode] = useState(starter);
+  const [dailyState, setDailyState] = useState<{
+    date: string;
+    choice: number | null;
+    checked: boolean;
+  } | null>(null);
+  const currentDay = todayKey(now);
+  const challenge = getDailyChallenge(now);
+  const daily = dailyState?.date === currentDay ? dailyState.choice : null;
+  const dailyChecked = dailyState?.date === currentDay && dailyState.checked;
+  const [code, setCode] = useState(() => {
+    try {
+      return localStorage.getItem("codera-code-draft") ?? starter;
+    } catch {
+      return starter;
+    }
+  });
   const [output, setOutput] = useState<{
     lines: string[];
     error?: string;
@@ -178,6 +191,13 @@ function App() {
       queueMicrotask(() => setSaveError(true));
     }
   }, [progress]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("codera-code-draft", code);
+    } catch {
+      // Progress storage has its own warning; the editor remains usable.
+    }
+  }, [code]);
   useEffect(() => {
     if (toast) {
       const id = setTimeout(() => setToast(""), 3500);
@@ -253,6 +273,21 @@ function App() {
     }
   }
   const currentLesson = active?.course.lessons[active.index];
+  const remainingLessonIndexes = active
+    ? active.course.lessons.flatMap((_, index) =>
+        completed.includes(lessonKey(active.course, index)) ? [] : [index],
+      )
+    : [];
+  const nextUnfinishedLesson =
+    remainingLessonIndexes.find((index) => active && index > active.index) ??
+    remainingLessonIndexes[0];
+  async function executeCode() {
+    if (running) return;
+    setRunning(true);
+    const result = await runCode(code);
+    setOutput(result);
+    setRunning(false);
+  }
   const categories = [
     "Barchasi",
     "Dasturlash",
@@ -265,7 +300,13 @@ function App() {
       (filter === "Barchasi" || c.category === filter) &&
       `${c.title} ${c.description}`
         .toLocaleLowerCase()
-        .includes(query.toLocaleLowerCase()),
+        .replace(/[‘’ʻʼ']/g, "'")
+        .includes(
+          query
+            .trim()
+            .toLocaleLowerCase()
+            .replace(/[‘’ʻʼ']/g, "'"),
+        ),
   );
   function CourseCard({ course }: { course: Course }) {
     const done = courseCount(course);
@@ -671,18 +712,19 @@ function App() {
                       charxlaymizmi?
                     </h2>
                     <p>Bu kodning natijasi nima bo‘ladi?</p>
-                    <pre>
-                      <span>let</span> x = 4;{"\n"}console.log(x * 2);
-                    </pre>
+                    <pre>{challenge.code}</pre>
                     <div className="daily-options">
-                      {[6, 8, 16].map((n) => (
+                      {challenge.options.map((n) => (
                         <button
                           key={n}
                           onClick={() => {
-                            setDaily(n);
-                            setDailyChecked(false);
+                            setDailyState({
+                              date: currentDay,
+                              choice: n,
+                              checked: false,
+                            });
                           }}
-                          className={`${daily === n ? "selected" : ""} ${dailyChecked && n === 8 ? "correct" : ""}`}
+                          className={`${daily === n ? "selected" : ""} ${dailyChecked && n === challenge.answer ? "correct" : ""}`}
                           aria-pressed={daily === n}
                         >
                           {n}
@@ -691,20 +733,29 @@ function App() {
                     </div>
                     {dailyChecked ? (
                       <div
-                        className={`daily-feedback ${daily === 8 ? "success" : "error"}`}
+                        className={`daily-feedback ${daily === challenge.answer ? "success" : "error"}`}
                         role="status"
                       >
-                        {daily === 8
-                          ? "To‘g‘ri! 4 × 2 = 8. Barakalla!"
-                          : "Yana urinib ko‘ring: 4 ni 2 ga ko‘paytiring."}
+                        {daily === challenge.answer
+                          ? `To‘g‘ri! ${challenge.explanation} Barakalla!`
+                          : `Yana urinib ko‘ring: ${challenge.hint}`}
                       </div>
                     ) : (
                       <button
                         className="challenge-submit"
                         disabled={daily === null}
                         onClick={() => {
-                          setDailyChecked(true);
-                          if (daily === 8) award(`daily-${todayKey()}`);
+                          if (todayKey() !== currentDay) {
+                            setNow(new Date());
+                            return;
+                          }
+                          setDailyState({
+                            date: currentDay,
+                            choice: daily,
+                            checked: true,
+                          });
+                          if (daily === challenge.answer)
+                            award(`daily-${currentDay}`);
                         }}
                       >
                         Javobni tekshirish <ArrowRight size={15} />
@@ -833,6 +884,7 @@ function App() {
                     <button
                       className="icon-button"
                       aria-label="Kodni boshlang‘ich holatga qaytarish"
+                      disabled={running}
                       onClick={() => {
                         setCode(starter);
                         setOutput(null);
@@ -850,18 +902,9 @@ function App() {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Tab") {
+                      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
                         e.preventDefault();
-                        const el = e.currentTarget;
-                        const start = el.selectionStart;
-                        setCode(
-                          code.slice(0, start) +
-                            "  " +
-                            code.slice(el.selectionEnd),
-                        );
-                        requestAnimationFrame(() => {
-                          el.selectionStart = el.selectionEnd = start + 2;
-                        });
+                        void executeCode();
                       }
                     }}
                   />
@@ -873,11 +916,7 @@ function App() {
                     <button
                       className="primary-button"
                       disabled={running}
-                      onClick={async () => {
-                        setRunning(true);
-                        setOutput(await runCode(code));
-                        setRunning(false);
-                      }}
+                      onClick={() => void executeCode()}
                     >
                       <Play size={15} fill="currentColor" />
                       {running ? "Bajarilmoqda..." : "Ishga tushirish"}
@@ -891,6 +930,7 @@ function App() {
                     </span>
                     <button
                       className="text-button"
+                      disabled={running}
                       onClick={() => setOutput(null)}
                     >
                       Tozalash
@@ -934,8 +974,9 @@ function App() {
                   <h3>Kichik tajribadan boshlang</h3>
                   <p>
                     Ismni o‘zgartiring, yangi o‘zgaruvchi qo‘shing yoki siklni 5
-                    martagacha takrorlang. Python va HTML darslari uchun kurslar
-                    bo‘limiga o‘ting.
+                    martagacha takrorlang. Kodingiz shu brauzerda saqlanadi.
+                    Ctrl+Enter bilan ishga tushiring; Tab keyingi boshqaruv
+                    elementiga o‘tadi. Python va HTML darslari kurslarda.
                   </p>
                 </div>
               </div>
@@ -1095,6 +1136,7 @@ function App() {
                   key={l.title}
                   aria-label={`${i + 1}-dars: ${l.title}`}
                   title={l.title}
+                  aria-current={i === active.index ? "step" : undefined}
                   className={`${completed.includes(lessonKey(active.course, i)) ? "done" : ""} ${i === active.index ? "current" : ""}`}
                   onClick={() => openLesson(active.course, i)}
                 />
@@ -1114,6 +1156,21 @@ function App() {
               <pre className="lesson-code">
                 <code>{currentLesson.code}</code>
               </pre>
+              {active.course.id === "javascript" && (
+                <button
+                  className="lesson-try-code text-button"
+                  disabled={running}
+                  onClick={() => {
+                    setCode(currentLesson.code);
+                    setOutput(null);
+                    setActive(null);
+                    go("practice");
+                  }}
+                >
+                  <Code2 size={16} /> Kod maydonida sinash{" "}
+                  <ArrowRight size={15} />
+                </button>
+              )}
               <h3>{currentLesson.question}</h3>
               <div className="lesson-options">
                 {currentLesson.options.map((option, i) => (
@@ -1165,8 +1222,8 @@ function App() {
                 <button
                   className="primary-button"
                   onClick={() => {
-                    if (active.index + 1 < active.course.lessons.length)
-                      openLesson(active.course, active.index + 1);
+                    if (nextUnfinishedLesson !== undefined)
+                      openLesson(active.course, nextUnfinishedLesson);
                     else {
                       setActive(null);
                       setToast(
@@ -1175,9 +1232,11 @@ function App() {
                     }
                   }}
                 >
-                  {active.index + 1 === active.course.lessons.length
+                  {nextUnfinishedLesson === undefined
                     ? "Kursni yakunlash"
-                    : "Keyingi dars"}
+                    : nextUnfinishedLesson < active.index
+                      ? "Qolgan darsga o‘tish"
+                      : "Keyingi dars"}
                   <ArrowRight size={17} />
                 </button>
               ) : (

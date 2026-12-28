@@ -70,6 +70,7 @@ test("catalog filters, search, empty state and course content", async ({
 test("daily challenge awards XP only once and settings persist", async ({
   page,
 }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 12));
   await page.goto("/");
   await page.getByRole("button", { name: "6", exact: true }).click();
   await page.getByRole("button", { name: "Javobni tekshirish" }).click();
@@ -193,4 +194,95 @@ test("main screens have no serious accessibility violations", async ({
       })),
     ).toEqual([]);
   }
+});
+
+test("catalog ignores outer spaces in search", async ({ page }) => {
+  await page.goto("/#courses");
+  await page.getByRole("textbox", { name: "Kurs qidirish" }).fill("  PYTHON  ");
+  await expect(page.locator(".course-card")).toHaveCount(1);
+  await expect(page.locator(".course-card")).toContainText("Python");
+});
+
+test("finishing a later lesson does not claim the whole course is complete", async ({
+  page,
+}) => {
+  await page.goto("/#courses");
+  await page.locator(".course-card").first().click();
+  const dialog = page.getByRole("dialog");
+  // Last lesson in the JavaScript track, even after curriculum expansion.
+  await dialog.locator(".lesson-segments button").last().click();
+  const question = dialog.getByRole("heading", { level: 2 });
+  await expect(question).toBeVisible();
+  const { courses: allCourses } = await import("../src/data");
+  const lastLesson = allCourses[0].lessons.at(-1)!;
+  await dialog.locator(".lesson-options button").nth(lastLesson.answer).click();
+  await dialog.getByRole("button", { name: "Tekshirish", exact: true }).click();
+  await expect(
+    dialog.getByRole("button", { name: "Kursni yakunlash" }),
+  ).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Qolgan darsga o‘tish" }).click();
+  await expect(question).toHaveText("Salom, dunyo!");
+});
+
+test("lesson examples can run in the code editor; draft persists and Tab can leave", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Birinchi darsni boshlash", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Kod maydonida sinash" }).click();
+  const editor = page.getByRole("textbox", { name: "JavaScript kodi" });
+  await expect(editor).toHaveValue('console.log("Salom, dunyo!");');
+  await editor.fill('console.log("Mening mashqim");');
+  await page.reload();
+  await expect(editor).toHaveValue('console.log("Mening mashqim");');
+  await editor.focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Ishga tushirish", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".console-output")).toContainText("Mening mashqim");
+});
+
+test("all five tracks contain expanded original lessons with valid choices", async () => {
+  const { courses: allCourses, totalLessons } = await import("../src/data");
+  expect(totalLessons).toBeGreaterThanOrEqual(32);
+  expect(allCourses).toHaveLength(5);
+  for (const course of allCourses) {
+    expect(course.lessons.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(course.lessons.map((lesson) => lesson.title)).size).toBe(
+      course.lessons.length,
+    );
+    for (const lesson of course.lessons) {
+      expect(lesson.options).toHaveLength(4);
+      expect(new Set(lesson.options).size).toBe(4);
+      expect(Number.isInteger(lesson.answer)).toBe(true);
+      expect(lesson.answer).toBeGreaterThanOrEqual(0);
+      expect(lesson.answer).toBeLessThan(lesson.options.length);
+      expect(lesson.explanation.length).toBeGreaterThan(15);
+    }
+  }
+});
+
+test("the daily question changes with the local day and awards each day once", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 12));
+  await page.goto("/");
+  await expect(page.locator(".challenge-card pre")).toContainText("x * 2");
+  await page.getByRole("button", { name: "8", exact: true }).click();
+  await page.getByRole("button", { name: "Javobni tekshirish" }).click();
+  await expect(page.locator(".stat-card strong")).toHaveText("20 XP");
+  await page.clock.setFixedTime(new Date(2026, 11, 29, 12));
+  await page.reload();
+  await expect(page.locator(".challenge-card pre")).toContainText("length");
+  await page.getByRole("button", { name: "3", exact: true }).click();
+  await page.getByRole("button", { name: "Javobni tekshirish" }).click();
+  await expect(page.locator(".stat-card strong")).toHaveText("40 XP");
+  await page.reload();
+  await page.getByRole("button", { name: "3", exact: true }).click();
+  await page.getByRole("button", { name: "Javobni tekshirish" }).click();
+  await expect(page.locator(".stat-card strong")).toHaveText("40 XP");
 });

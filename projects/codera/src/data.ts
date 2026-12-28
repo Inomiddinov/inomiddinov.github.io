@@ -70,6 +70,36 @@ export const courses: Course[] = [
         answer: 2,
         explanation: "Sikl 1, 2 va 3 ni qo‘shadi: 0 + 1 + 2 + 3 = 6.",
       },
+      {
+        title: "Funksiya va return",
+        concept:
+          "Funksiyaga parametr orqali qiymat uzatiladi. return hisoblangan natijani qaytaradi.",
+        code: "function ikkiBaravar(son) {\n  return son * 2;\n}\nconsole.log(ikkiBaravar(7));",
+        question: "Konsolga nima chiqadi?",
+        options: ["7", "9", "14", "49"],
+        answer: 2,
+        explanation: "7 soni 2 ga ko‘paytiriladi va 14 qaytariladi.",
+      },
+      {
+        title: "Massivlar",
+        concept:
+          "Massiv qiymatlarni tartibda saqlaydi. length massivning elementlar sonini bildiradi.",
+        code: "const mevalar = ['olma', 'anor'];\nmevalar.push('uzum');\nconsole.log(mevalar.length);",
+        question: "Massivda nechta meva bor?",
+        options: ["1", "2", "3", "4"],
+        answer: 2,
+        explanation: "push yangi elementni massiv oxiriga qo‘shadi: 2 + 1 = 3.",
+      },
+      {
+        title: "Obyektlar",
+        concept:
+          "Obyekt nomlangan xususiyatlar orqali ma’lumotni birlashtiradi. Nuqta orqali xususiyatni o‘qiymiz.",
+        code: "const oquvchi = { ism: 'Ali', ball: 90 };\nconsole.log(oquvchi.ball);",
+        question: "Qaysi qiymat konsolga chiqadi?",
+        options: ["Ali", "90", "ball", "undefined"],
+        answer: 1,
+        explanation: "ball xususiyatida 90 qiymati saqlangan.",
+      },
     ],
   },
   {
@@ -112,6 +142,46 @@ export const courses: Course[] = [
         options: ["10", "5", "25", "55"],
         answer: 2,
         explanation: "son = 5 bo‘lganda son * son = 5 × 5 = 25.",
+      },
+      {
+        title: "Shartli operator",
+        concept:
+          "if sharti rost bo‘lsa, chekinish bilan yozilgan blok bajariladi. else boshqa holatni qamraydi.",
+        code: "ball = 75\nif ball >= 60:\n    print('O‘tdi')\nelse:\n    print('Yana urin')",
+        question: "Qaysi xabar chiqadi?",
+        options: ["Yana urin", "75", "O‘tdi", "Xato"],
+        answer: 2,
+        explanation: "75 soni 60 dan katta, shuning uchun if bloki bajariladi.",
+      },
+      {
+        title: "For sikli va range",
+        concept:
+          "range(n) 0 dan n−1 gacha butun sonlarni beradi. for ularni navbat bilan oladi.",
+        code: "jami = 0\nfor i in range(4):\n    jami += i\nprint(jami)",
+        question: "Natija qancha?",
+        options: ["4", "6", "10", "0"],
+        answer: 1,
+        explanation: "range(4) qiymatlari 0, 1, 2, 3. Ularning yig‘indisi 6.",
+      },
+      {
+        title: "Lug‘atlar",
+        concept:
+          "Lug‘at kalit va qiymat juftliklaridan iborat. Kalit bilan mos qiymatni olamiz.",
+        code: "ballar = {'Ali': 80, 'Lola': 95}\nprint(ballar['Lola'])",
+        question: "Natija nima?",
+        options: ["80", "Lola", "95", "2"],
+        answer: 2,
+        explanation: "Lola kalitiga 95 qiymati mos keladi.",
+      },
+      {
+        title: "Matn va uzunlik",
+        concept:
+          "Matn belgilar ketma-ketligidir. len() matndagi belgilar sonini qaytaradi.",
+        code: "matn = 'salom'\nprint(len(matn))",
+        question: "Qaysi son chiqadi?",
+        options: ["4", "5", "6", "0"],
+        answer: 1,
+        explanation: "'salom' beshta harfdan iborat.",
       },
     ],
   },
@@ -169,6 +239,42 @@ export const courses: Course[] = [
         explanation:
           "Standart flex-direction: row bo‘lganda asosiy o‘q gorizontal bo‘ladi.",
       },
+      {
+        title: "Mazmunli HTML",
+        concept:
+          "Semantik teglar sahifa qismining vazifasini bildiradi. nav navigatsiya havolalarini guruhlaydi.",
+        code: "<nav>\n  <a href='/'>Bosh sahifa</a>\n  <a href='/kurslar'>Kurslar</a>\n</nav>",
+        question: "nav tegi nimani anglatadi?",
+        options: ["Jadval", "Navigatsiya", "Rasm", "Matn rangini"],
+        answer: 1,
+        explanation: "nav asosiy navigatsiya havolalarini bildiradi.",
+      },
+      {
+        title: "Formalar va yorliqlar",
+        concept:
+          "label matni input bilan for va id yordamida bog‘lanadi. Bu maydonni tushunishni va tanlashni osonlashtiradi.",
+        code: "<label for='ism'>Ism</label>\n<input id='ism' type='text'>",
+        question: "for qiymati nimaga teng bo‘lishi kerak?",
+        options: [
+          "Input id qiymatiga",
+          "Matn rangiga",
+          "Sahifa nomiga",
+          "Har doim 123 ga",
+        ],
+        answer: 0,
+        explanation:
+          "label for qiymati input id qiymati bilan bir xil bo‘lishi kerak.",
+      },
+      {
+        title: "CSS Grid",
+        concept:
+          "Grid elementlarni qator va ustunlarda joylashtiradi. repeat(2, 1fr) ikkita teng ulushli ustun yaratadi.",
+        code: ".kartalar {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 12px;\n}",
+        question: "Nechta teng ustun yaratiladi?",
+        options: ["1", "2", "3", "12"],
+        answer: 1,
+        explanation: "repeat(2, 1fr) ikkita teng ustunni takrorlaydi.",
+      },
     ],
   },
   {
@@ -212,6 +318,37 @@ export const courses: Course[] = [
         answer: 1,
         explanation:
           "Sikl n marta bajariladi. Kirish ikki baravar oshsa, amallar ham taxminan ikki baravar oshadi.",
+      },
+      {
+        title: "Chiziqli qidiruv",
+        concept:
+          "Chiziqli qidiruv elementlarni boshidan oxirigacha tekshiradi. Qidirilayotgan qiymat topilganda to‘xtash mumkin.",
+        code: "ro‘yxat: [7, 3, 9, 2]\nqidirilmoqda: 9\n7 → yo‘q\n3 → yo‘q\n9 → topildi",
+        question: "Topish uchun nechta element tekshirildi?",
+        options: ["1", "2", "3", "4"],
+        answer: 2,
+        explanation: "7, 3 va 9 ketma-ket tekshirildi: uchta element.",
+      },
+      {
+        title: "Saralash qadami",
+        concept:
+          "O‘sish tartibida yonma-yon ikki sonni solishtirib, kattasi oldinda bo‘lsa ularni almashtirish mumkin.",
+        code: "[5, 2, 8]\nBirinchi juftlik: 5 va 2\n5 > 2 → joylarini almashtir",
+        question: "Bir qadamdan keyingi ro‘yxat?",
+        options: ["[5, 2, 8]", "[8, 2, 5]", "[2, 8, 5]", "[2, 5, 8]"],
+        answer: 3,
+        explanation:
+          "Faqat birinchi ikki element almashadi; 8 o‘z joyida qoladi.",
+      },
+      {
+        title: "Mantiqiy AND",
+        concept:
+          "AND ikkala shart ham rost bo‘lsa rost bo‘ladi. Masalan, topshiriq muddatida va to‘liq bajarilishi kerak.",
+        code: "to‘liq = rost\nmuddatida = yolg‘on\nnatija = to‘liq AND muddatida",
+        question: "Natija nima?",
+        options: ["Rost", "Yolg‘on", "Ikkalasi", "Aniqlab bo‘lmaydi"],
+        answer: 1,
+        explanation: "AND uchun ikkala shart ham rost bo‘lishi kerak.",
       },
     ],
   },
@@ -261,9 +398,109 @@ export const courses: Course[] = [
         explanation:
           ">= “katta yoki teng” degani. 80 ball ham natijaga kiradi.",
       },
+      {
+        title: "Juft uzunlikdagi mediana",
+        concept:
+          "Tartiblangan ro‘yxatda elementlar soni juft bo‘lsa, o‘rtadagi ikki qiymatning arifmetik o‘rtachasini olamiz.",
+        code: "[2, 4, 6, 10]\no‘rtadagi sonlar: 4 va 6",
+        question: "Mediana nechaga teng?",
+        options: ["4", "5", "6", "8"],
+        answer: 1,
+        explanation: "(4 + 6) / 2 = 5.",
+      },
+      {
+        title: "Moda va chastota",
+        concept:
+          "Moda — ma’lumotlarda eng ko‘p uchraydigan qiymat. Chastota bir qiymat nechta marta uchrashini bildiradi.",
+        code: "ranglar = ['ko‘k', 'yashil', 'ko‘k', 'qizil', 'ko‘k']",
+        question: "Qaysi rang moda?",
+        options: ["Yashil", "Qizil", "Ko‘k", "Hammasi"],
+        answer: 2,
+        explanation: "Ko‘k uch marta, qolgan ranglar bir martadan uchragan.",
+      },
+      {
+        title: "SQL natijalarini tartiblash",
+        concept:
+          "ORDER BY natijani tanlangan ustun bo‘yicha tartiblaydi. DESC kamayish tartibini anglatadi.",
+        code: "SELECT ism, ball\nFROM talabalar\nORDER BY ball DESC;",
+        question: "Qaysi talabalar avval ko‘rinadi?",
+        options: [
+          "Eng kichik ball olganlar",
+          "Eng katta ball olganlar",
+          "Faqat 100 ball olganlar",
+          "Tasodifiy talabalar",
+        ],
+        answer: 1,
+        explanation:
+          "DESC eng katta qiymatdan eng kichik qiymat tomon tartiblaydi.",
+      },
     ],
   },
 ];
 export const totalLessons = courses.reduce((n, c) => n + c.lessons.length, 0);
 export const lessonKey = (course: Course, index: number) =>
   `${course.id}-${index}`;
+
+type DailyChallenge = {
+  code: string;
+  options: number[];
+  answer: number;
+  explanation: string;
+  hint: string;
+};
+
+const dailyChallenges: DailyChallenge[] = [
+  {
+    code: "let x = 4;\nconsole.log(x * 2);",
+    options: [6, 8, 16],
+    answer: 8,
+    explanation: "4 × 2 = 8.",
+    hint: "4 ni 2 ga ko‘paytiring.",
+  },
+  {
+    code: "const a = [2, 4, 6];\nconsole.log(a.length);",
+    options: [2, 3, 6],
+    answer: 3,
+    explanation: "Massivda 3 ta element bor.",
+    hint: "Massivdagi elementlarni sanang.",
+  },
+  {
+    code: "let x = 5;\nx += 3;\nconsole.log(x);",
+    options: [5, 8, 15],
+    answer: 8,
+    explanation: "5 + 3 = 8.",
+    hint: "+= qiymatga son qo‘shadi.",
+  },
+  {
+    code: "console.log(9 % 4);",
+    options: [1, 2, 5],
+    answer: 1,
+    explanation: "9 ni 4 ga bo‘lsak, qoldiq 1.",
+    hint: "% bo‘lishdan qolgan qoldiqni beradi.",
+  },
+  {
+    code: "const a = [10, 20, 30];\nconsole.log(a[1]);",
+    options: [10, 20, 30],
+    answer: 20,
+    explanation: "Indeks 0 dan boshlanadi, a[1] = 20.",
+    hint: "Birinchi elementning indeksi 0.",
+  },
+  {
+    code: "let n = 0;\nfor (let i=0; i<3; i++) n++;\nconsole.log(n);",
+    options: [2, 3, 4],
+    answer: 3,
+    explanation: "Sikl 3 marta bajariladi.",
+    hint: "i qiymatlari 0, 1, 2.",
+  },
+  {
+    code: "function kvadrat(x) { return x*x; }\nconsole.log(kvadrat(3));",
+    options: [3, 6, 9],
+    answer: 9,
+    explanation: "3 × 3 = 9.",
+    hint: "Funksiya x ni o‘ziga ko‘paytiradi.",
+  },
+];
+
+export function getDailyChallenge(date = new Date()): DailyChallenge {
+  return dailyChallenges[(date.getDay() + 6) % 7];
+}

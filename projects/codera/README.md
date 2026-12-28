@@ -8,9 +8,9 @@ Dasturlashni amalda o‘rganish uchun o‘zbek tilidagi interaktiv veb ilova. Br
 
 ## Nimalar ishlaydi?
 
-- **5 yo‘nalish, 16 dars:** JavaScript, Python, HTML/CSS, algoritmlar va ma’lumotlar. Har bir darsda tushuntirish, kod, savol va to‘g‘ri javob izohi bor.
+- **5 yo‘nalish, 32 dars:** JavaScript, Python, HTML/CSS, algoritmlar va ma’lumotlar. Har bir darsda tushuntirish, kod, savol va to‘g‘ri javob izohi bor.
 - **JavaScript kod maydoni:** kodni ishga tushirish, konsol, xatolar va boshlang‘ich holatga qaytarish. Web Worker va 2 soniya chegarasi uzoq sikllardan interfeysni himoya qiladi.
-- **Shaxsiy rivojlanish:** XP, kunlik maqsad, haftalik faoliyat, o‘rganish davomiyligi va ochiladigan yutuqlar. Takroriy javob uchun XP qayta berilmaydi.
+- **Shaxsiy rivojlanish:** XP, kunlik maqsad, haftalik faoliyat, o‘rganish davomiyligi va ochiladigan yutuqlar. Haftaning har kuni boshqa savol beriladi; takroriy javob uchun XP qayta berilmaydi.
 - **Kurs katalogi:** kategoriya filtri, qidiruv va kursdan davom etish.
 - **Moslashuvchan dizayn:** telefon, planshet va kompyuter, klaviatura navigatsiyasi, fokus boshqaruvi, dialoglar va kamaytirilgan animatsiya rejimi.
 
@@ -47,7 +47,7 @@ Birinchi brauzer testi oldidan `npx playwright install chromium` buyrug‘ini ba
 
 ## Hozirgi versiya chegaralari
 
-Bu ishlaydigan **frontend MVP**. Profil va natijalar shu qurilmaning `localStorage` xotirasida saqlanadi; server hisobi, qurilmalararo sinxronlash, to‘lov va sertifikat tizimi hali yo‘q. Brauzer ma’lumotlarini o‘chirish natijalarni ham o‘chiradi. Kod maydoni JavaScript’ni bajaradi; Python va HTML/CSS kurslari interaktiv savollar orqali o‘rgatiladi. Web Worker boshqa foydalanuvchilardan kelgan ishonchsiz kodni serverda bajarish uchun xavfsizlik muhiti hisoblanmaydi. Shriftlar Google Fonts orqali yuklanadi; tarmoq bo‘lmasa, tizim shriftlari ishlatiladi.
+Bu ishlaydigan **frontend MVP**. Profil va natijalar shu qurilmaning `localStorage` xotirasida saqlanadi; server hisobi, qurilmalararo sinxronlash, to‘lov va sertifikat tizimi hali yo‘q. Brauzer ma’lumotlarini o‘chirish natijalarni ham o‘chiradi. Kod maydoni JavaScript’ni bajaradi; JavaScript darsidan misolni kod maydoniga ochish mumkin. Yozilgan kod ham brauzer xotirasida saqlanadi, Ctrl+Enter bilan bajariladi. Python va HTML/CSS darslari interaktiv savollar orqali o‘rgatiladi; ularning kodini bajaruvchi muhit hali yo‘q. Web Worker boshqa foydalanuvchilardan kelgan ishonchsiz kodni serverda bajarish uchun xavfsizlik muhiti hisoblanmaydi. Shriftlar Google Fonts orqali yuklanadi; tarmoq bo‘lmasa, tizim shriftlari ishlatiladi.
 
 Statik fayllarni qo‘llaydigan hosting uchun `npm run build` dan keyin `dist/` papkasini ishlating. `base: './'` va hash navigatsiya ichki papkaga joylashni ham qo‘llaydi.
 

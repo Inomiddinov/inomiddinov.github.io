@@ -980,7 +980,7 @@ h1 {
 }
 .art-data .floating-tag {
   border-color: #c4decf;
-  color: #6c997f;
+  color: #4b735b;
   background: #f4fcf6;
 }
 .course-card-body {
@@ -3213,4 +3213,20 @@ h1 {
 .sidebar > nav,
 .sidebar > .brand {
   flex-shrink: 0;
+}
+
+/* Keep the example-to-editor action visible and keyboard friendly. */
+.lesson-try-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: #365b46;
+  border: 1px solid #b9d1c1;
+  border-radius: 8px;
+  background: #edf6ed;
+}
+.lesson-try-code:hover {
+  background: #e1f0e3;
 }
