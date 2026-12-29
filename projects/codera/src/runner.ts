@@ -2,7 +2,11 @@ export type CodeResult = { lines: string[]; error?: string };
 
 // A fresh worker keeps loops away from React. This is a local learning tool,
 // not a security boundary for running code submitted by other users.
-export function runCode(code: string): Promise<CodeResult> {
+export function runCode(
+  code: string,
+  language: "uz" | "en" = "uz",
+): Promise<CodeResult> {
+  const t = (uz: string, en: string) => (language === "en" ? en : uz);
   return new Promise((resolve) => {
     let worker: Worker;
     try {
@@ -12,7 +16,10 @@ export function runCode(code: string): Promise<CodeResult> {
     } catch {
       resolve({
         lines: [],
-        error: "Brauzer kod muhiti ochilmadi. Sahifani yangilang.",
+        error: t(
+          "Brauzer kod muhiti ochilmadi. Sahifani yangilang.",
+          "The browser code runtime could not start. Reload the page.",
+        ),
       });
       return;
     }
@@ -25,7 +32,10 @@ export function runCode(code: string): Promise<CodeResult> {
       () =>
         finish({
           lines: [],
-          error: "Vaqt tugadi (2 soniya). Cheksiz sikl yo‘qligini tekshiring.",
+          error: t(
+            "Vaqt tugadi (2 soniya). Cheksiz sikl yo‘qligini tekshiring.",
+            "Time limit reached (2 seconds). Check for an infinite loop.",
+          ),
         }),
       2000,
     );
@@ -51,7 +61,10 @@ export function runCode(code: string): Promise<CodeResult> {
     worker.onerror = () =>
       finish({
         lines: [],
-        error: "Kodni bajarib bo‘lmadi. Sintaksisni tekshiring.",
+        error: t(
+          "Kodni bajarib bo‘lmadi. Sintaksisni tekshiring.",
+          "Could not execute the code. Check its syntax.",
+        ),
       });
     worker.postMessage(code);
   });

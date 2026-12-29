@@ -1,0 +1,297 @@
+/* Codera's dark palette. The original light colors remain the fallback
+   in App.css and index.css; no filters or inverted screenshots. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-page: #101512;
+  --theme-surface: #181e1a;
+  --theme-surface-raised: #202923;
+  --theme-neutral-accent: #314039;
+  --theme-text: #eef4ee;
+  --theme-muted: #b9c6bd;
+  --theme-green-text: #b2e0b8;
+  --theme-warm-text: #f1d5a4;
+  --theme-blue-text: #b8def0;
+  --theme-violet-text: #d8c9f8;
+  --theme-rose-text: #ffc2bd;
+  --theme-green-surface: #202e25;
+  --theme-warm-surface: #30271c;
+  --theme-blue-surface: #1d3039;
+  --theme-violet-surface: #2c243a;
+  --theme-rose-surface: #352422;
+  --theme-green-accent: #344f3a;
+  --theme-warm-accent: #504027;
+  --theme-blue-accent: #345163;
+  --theme-violet-accent: #4a3b62;
+  --theme-rose-accent: #51352e;
+  --theme-border: #3b4a41;
+  --theme-border-green: #435849;
+  --theme-border-warm: #5b4b33;
+  --theme-border-blue: #455c69;
+  --theme-border-violet: #564a66;
+  --theme-border-rose: #6b4541;
+  --theme-focus: #9ce5b4;
+  --theme-shadow: #0008;
+  --theme-overlay: #000b;
+  --theme-glass: #24332bc9;
+  --theme-topbar: #181e1af5;
+  --theme-primary: #245a42;
+  --theme-primary-hover: #2b6c4e;
+  --green: #a9dfb8;
+  --green-dark: #93d2a4;
+  --muted: #b9c6bd;
+  --line: #3b4a41;
+  --heading: #eef4ee;
+  --surface: #181e1a;
+  --bg: #101512;
+  background: var(--theme-page);
+  color: var(--theme-text);
+}
+:root[data-theme="dark"] body {
+  background: var(--theme-page);
+}
+:root[data-theme="dark"] ::selection {
+  background: #93d2a4;
+  color: #13251a;
+}
+.preference-button {
+  min-width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.preference-button:hover,
+.preference-button[aria-pressed="true"] {
+  background: var(--theme-green-surface, #eaf1e6);
+  border-color: var(--theme-border-green, #bcd2bf);
+}
+.challenge-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 590px) {
+  .top-actions {
+    gap: 7px;
+  }
+  .preference-button {
+    min-width: 35px;
+    height: 35px;
+    padding: 0 7px;
+  }
+  .language-button > svg {
+    display: none;
+  }
+  .top-divider {
+    display: none;
+  }
+  .breadcrumb strong {
+    max-width: 95px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .top-actions .streak-badge > span,
+  .profile > svg {
+    display: none;
+  }
+  .topbar {
+    padding: 0 12px;
+  }
+  .breadcrumb strong {
+    max-width: 70px;
+  }
+}
+:root[data-theme="dark"] .nav-item.active {
+  background: #293d30;
+  color: #c5f1cc;
+}
+:root[data-theme="dark"] .daily-options button {
+  background: #30271c;
+  color: #f1d5a4;
+}
+:root[data-theme="dark"] .daily-options button.selected {
+  background: #55452d;
+}
+:root[data-theme="dark"] .daily-options button.correct {
+  background: #254934;
+  color: #d3f6d8;
+}
+.runtime-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 0 0 20px;
+}
+.runtime-tabs > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--theme-muted, #526256);
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.runtime-tabs > button[aria-pressed="true"] {
+  background: var(--theme-green-surface, #eaf1e6);
+  color: var(--green);
+  border-color: var(--theme-border-green, #b4cfb9);
+}
+.html-preview {
+  width: 100%;
+  height: 385px;
+  border: 0;
+  border-radius: 8px;
+  background: white;
+}
+.concept-challenge {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 14px;
+  border: 1px solid var(--theme-border-green, #c3dac6);
+  border-radius: 10px;
+  color: var(--green);
+  background: var(--theme-green-surface, #edf7ef);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.concept-challenge p {
+  margin-top: 3px;
+  color: var(--theme-muted, #56695a);
+  font-size: 12px;
+}
+.lesson-segments {
+  overflow-x: auto;
+  flex-shrink: 0;
+  padding-bottom: 10px;
+}
+.lesson-segments button {
+  flex: 1 0 24px;
+}
+@media (max-width: 590px) {
+  .runtime-tabs {
+    gap: 6px;
+  }
+  .runtime-tabs > button {
+    flex: 1 1 45%;
+  }
+  .html-preview {
+    height: 320px;
+  }
+}
+@media (max-width: 420px) {
+  .top-actions .streak-badge {
+    display: none;
+  }
+  .breadcrumb strong {
+    max-width: 65px;
+  }
+}
+@media (max-width: 350px) {
+  .breadcrumb strong {
+    display: none;
+  }
+}
+.lesson-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 25px 0;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--theme-muted, #526256);
+}
+.lesson-picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--theme-text, #263b2b);
+  font: inherit;
+}
+.lesson-picker select:focus-visible {
+  outline: 2px solid var(--theme-focus, #5f997a);
+  outline-offset: 2px;
+}
+.quick-concept {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  margin: 24px 0;
+  border: 1px solid var(--theme-border-green, #dce9d8);
+  border-radius: 11px;
+  background: var(--theme-green-surface, #f0f6ed);
+}
+.quick-concept-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: var(--theme-green-accent, #d8ead6);
+  color: var(--green);
+}
+.quick-concept-copy {
+  flex: 1;
+  min-width: 0;
+}
+.quick-concept-copy > span {
+  color: var(--theme-muted, #526b55);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+}
+.quick-concept-copy h2 {
+  font-size: 17px;
+  line-height: 1.35;
+  margin: 4px 0;
+}
+.quick-concept-copy p {
+  font-size: 12px;
+  color: var(--theme-muted, #526b55);
+}
+.quick-concept > button {
+  flex-shrink: 0;
+}
+@media (max-width: 590px) {
+  .quick-concept {
+    flex-wrap: wrap;
+    padding: 13px;
+    gap: 10px;
+  }
+  .quick-concept-copy h2 {
+    font-size: 15px;
+  }
+  .quick-concept > button {
+    width: 100%;
+  }
+}
+:root[data-theme="dark"] .lesson-segments button {
+  background: #384a3f;
+}
+:root[data-theme="dark"] .lesson-segments button.done {
+  background: #679776;
+}
+:root[data-theme="dark"] .lesson-segments button.current {
+  background: #b2e0b8;
+}

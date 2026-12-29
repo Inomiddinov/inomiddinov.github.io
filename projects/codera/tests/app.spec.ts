@@ -248,10 +248,15 @@ test("lesson examples can run in the code editor; draft persists and Tab can lea
 
 test("all five tracks contain expanded original lessons with valid choices", async () => {
   const { courses: allCourses, totalLessons } = await import("../src/data");
-  expect(totalLessons).toBeGreaterThanOrEqual(32);
+  expect(totalLessons).toBe(92);
+  expect(
+    allCourses
+      .flatMap((course) => course.lessons)
+      .filter((lesson) => !lesson.code.trim()),
+  ).toHaveLength(24);
   expect(allCourses).toHaveLength(5);
   for (const course of allCourses) {
-    expect(course.lessons.length).toBeGreaterThanOrEqual(6);
+    expect(course.lessons.length).toBeGreaterThanOrEqual(18);
     expect(new Set(course.lessons.map((lesson) => lesson.title)).size).toBe(
       course.lessons.length,
     );
@@ -285,4 +290,242 @@ test("the daily question changes with the local day and awards each day once", a
   await page.getByRole("button", { name: "3", exact: true }).click();
   await page.getByRole("button", { name: "Javobni tekshirish" }).click();
   await expect(page.locator(".stat-card strong")).toHaveText("40 XP");
+});
+
+test("English translates navigation, curriculum and daily practice without losing progress", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 12));
+  await page.goto("/");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(
+    page.getByRole("heading", { name: "What will we discover today?" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Start your first lesson", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("heading", { name: "Hello, world!" }),
+  ).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "A Hello, world!", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Check answer", exact: true })
+    .click();
+  await expect(dialog.getByRole("status")).toContainText("Well done");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".stat-card strong")).toHaveText("20 XP");
+  await page
+    .getByRole("button", { name: "All courses", exact: true })
+    .first()
+    .click();
+  await page.getByRole("textbox", { name: "Search courses" }).fill("Python");
+  await expect(page.locator(".course-card")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("button", { name: "O‘zbekcha", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "uz");
+  await page.getByRole("button", { name: "Yutuqlarim", exact: true }).click();
+  await expect(page.locator(".achievement-stat").nth(1)).toContainText("1");
+});
+
+test("dark mode persists, renders dark surfaces and works on narrow mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const rgb = await page
+    .locator("body")
+    .evaluate((el) => getComputedStyle(el).backgroundColor || "");
+  expect(rgb).toBe("rgb(16, 21, 18)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: /All courses/ })
+    .click();
+  await page.locator(".course-card").first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("English dark screens retain contrast and accessible controls", async ({
+  page,
+}) => {
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  await page.goto("/");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click();
+  for (const route of ["home", "courses", "practice", "achievements"]) {
+    await page.goto("/#" + route);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      result.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => ({
+          target: n.target,
+          summary: n.failureSummary,
+        })),
+      })),
+    ).toEqual([]);
+  }
+});
+
+test("English has a complete corresponding curriculum and matching answer keys", async () => {
+  const { courses: uz } = await import("../src/data");
+  const { englishCourses: en, getEnglishDailyChallenge } =
+    await import("../src/data.en");
+  expect(en.map((course) => course.id)).toEqual(uz.map((course) => course.id));
+  expect(en.reduce((total, course) => total + course.lessons.length, 0)).toBe(
+    92,
+  );
+  for (let i = 0; i < uz.length; i++) {
+    expect(en[i].title).not.toBe(uz[i].title);
+    expect(en[i].lessons).toHaveLength(uz[i].lessons.length);
+    for (let j = 0; j < uz[i].lessons.length; j++) {
+      const localized = en[i].lessons[j];
+      expect(localized.title.trim().length).toBeGreaterThan(0);
+      expect(localized.question).not.toBe(uz[i].lessons[j].question);
+      expect(localized.concept).not.toBe(uz[i].lessons[j].concept);
+      expect(localized.options).toHaveLength(4);
+      expect(localized.answer).toBe(uz[i].lessons[j].answer);
+    }
+  }
+  expect(getEnglishDailyChallenge(new Date(2026, 11, 29)).hint).toBe(
+    "Count the items in the array.",
+  );
+});
+
+test("capture English dark desktop, mobile and Python playground", async ({
+  page,
+}) => {
+  test.setTimeout(75_000);
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: "artifacts/codera-dark-desktop.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: "artifacts/codera-dark-mobile.png",
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Start your first lesson", exact: true })
+    .click();
+  await page.screenshot({
+    path: "artifacts/codera-dark-lesson.png",
+    animations: "disabled",
+  });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1440, height: 1080 });
+  await page.goto("/#practice");
+  await page
+    .getByRole("group", { name: "Programming language" })
+    .getByRole("button", { name: "Python", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Python code" })
+    .fill("for i in range(1, 6):\n    print(f'{i} squared = {i*i}')");
+  await page.getByRole("button", { name: "Run code", exact: true }).click();
+  await expect(page.locator(".console-output")).toContainText(
+    "5 squared = 25",
+    { timeout: 45000 },
+  );
+  await page.screenshot({
+    path: "artifacts/codera-dark-python.png",
+    fullPage: true,
+    animations: "disabled",
+  });
+});
+
+test("playground offers real Python, SQL and HTML/CSS runtimes with separate saved drafts", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto("/#practice");
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  const tabs = page.getByRole("group", { name: "Programming language" });
+  await tabs.getByRole("button", { name: "Python", exact: true }).click();
+  await page.getByRole("textbox", { name: "Python code" }).fill("print(6 * 7)");
+  await page.getByRole("button", { name: "Run code", exact: true }).click();
+  await expect(page.locator(".console-output")).toContainText("42", {
+    timeout: 90000,
+  });
+  await tabs.getByRole("button", { name: "SQL", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "SQL code" })
+    .fill("SELECT 6 * 7 AS answer;");
+  await page.getByRole("button", { name: "Run code", exact: true }).click();
+  await expect(page.locator(".console-output")).toContainText("42", {
+    timeout: 30000,
+  });
+  await tabs.getByRole("button", { name: "HTML/CSS", exact: true }).click();
+  await page
+    .getByRole("textbox", { name: "HTML/CSS code" })
+    .fill("<h1>My Codera page</h1><style>h1 {color: green}</style>");
+  await page.getByRole("button", { name: "Run code", exact: true }).click();
+  const frame = page.locator("iframe[title='HTML/CSS preview']");
+  await expect(frame).toHaveAttribute("sandbox", "");
+  await expect(
+    page
+      .frameLocator("iframe[title='HTML/CSS preview']")
+      .getByRole("heading", { name: "My Codera page" }),
+  ).toBeVisible();
+  await tabs.getByRole("button", { name: "Python", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Python code" })).toHaveValue(
+    "print(6 * 7)",
+  );
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Python code" })).toHaveValue(
+    "print(6 * 7)",
+  );
+});
+
+test("concept-only lessons can be completed by choosing an answer without code", async ({
+  page,
+}) => {
+  const { courses } = await import("../src/data");
+  const course = courses[0];
+  const index = course.lessons.findIndex((lesson) => !lesson.code.trim());
+  expect(index).toBeGreaterThanOrEqual(0);
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Mashqni boshlash", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(
+    dialog.getByRole("heading", { name: course.lessons[index].title }),
+  ).toBeVisible();
+  await expect(dialog.locator(".lesson-code")).toHaveCount(0);
+  await expect(
+    dialog.getByText("Kod yozish shart emas", { exact: true }),
+  ).toBeVisible();
+  await dialog
+    .locator(".lesson-options button")
+    .nth(course.lessons[index].answer)
+    .click();
+  await dialog.getByRole("button", { name: "Tekshirish", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("Ajoyib");
 });

@@ -1,3 +1,5 @@
+import { extraLessons } from "./extra-lessons";
+
 export type Lesson = {
   title: string;
   concept: string;
@@ -437,6 +439,10 @@ export const courses: Course[] = [
     ],
   },
 ];
+// Extend by appending, preserving existing course/lesson progress keys.
+for (const course of courses) {
+  course.lessons.push(...(extraLessons[course.id]?.uz ?? []));
+}
 export const totalLessons = courses.reduce((n, c) => n + c.lessons.length, 0);
 export const lessonKey = (course: Course, index: number) =>
   `${course.id}-${index}`;
