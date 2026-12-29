@@ -1,0 +1,190 @@
+.mission-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--heading, #244437);
+  background: var(--theme-green-surface, #edf5e9);
+  border: 1px solid var(--theme-border-green, #d0e1cc);
+  border-radius: 13px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+.mission-progress progress {
+  flex: 1;
+  min-width: 40px;
+  accent-color: #4c8c60;
+  height: 12px;
+}
+.mission-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.mission-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 15px;
+  background: var(--theme-surface, #fff);
+  color: var(--heading);
+}
+.mission-list button[aria-pressed="true"] {
+  border-color: var(--theme-focus, #47794e);
+  background: var(--theme-green-surface, #edf5e9);
+  box-shadow: inset 0 0 0 1px var(--theme-focus, #47794e);
+}
+.mission-list button strong,
+.mission-list small {
+  display: block;
+}
+.mission-list small {
+  font-size: 10px;
+  color: var(--theme-muted, #4f6657);
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.mission-number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--theme-green-accent, #d8ead6);
+  color: var(--theme-green-text, #315238);
+  flex-shrink: 0;
+  font-weight: 700;
+}
+.mission-board {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--theme-surface, #fff);
+}
+.mission-info {
+  padding: 24px;
+}
+.mission-info h2 {
+  margin-bottom: 10px;
+}
+.mission-info p {
+  line-height: 1.6;
+  color: var(--theme-muted, #475c4d);
+  margin-bottom: 10px;
+}
+.mission-info .text-button {
+  color: var(--theme-green-text, #28563a);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mission-info .mission-hint {
+  padding: 12px;
+  background: var(--theme-warm-surface, #fff3d6);
+  color: var(--theme-warm-text, #72551b);
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.mission-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+.mission-editor {
+  min-width: 0;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.mission-editor textarea {
+  width: 100%;
+  min-height: 310px;
+  resize: vertical;
+  background: var(--theme-surface, #fcfdfb);
+  color: var(--theme-green-text, #264c35);
+  font: 13px/1.8 monospace;
+  border: 0;
+  padding: 16px;
+  tab-size: 4;
+}
+.mission-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 15px;
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+}
+.mission-actions .text-button {
+  color: var(--theme-green-text, #28563a);
+}
+.mission-results {
+  padding: 20px;
+  min-width: 0;
+}
+.mission-results h3 {
+  margin-bottom: 6px;
+}
+.mission-muted {
+  color: var(--theme-muted, #475c4d);
+  line-height: 1.5;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+.mission-summary {
+  display: block;
+  color: var(--theme-green-text, #28563a);
+  margin-bottom: 12px;
+}
+.mission-case {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.mission-case-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mission-case code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mission-passed,
+.mission-error {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--theme-green-text, #28563a);
+}
+.mission-error {
+  color: var(--theme-rose-text, #9c2929);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .mission-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mission-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mission-editor {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .mission-info,
+  .mission-results {
+    padding: 15px;
+  }
+}
