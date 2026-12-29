@@ -395,3 +395,12 @@
 .review-list strong {
   margin-bottom: 3px;
 }
+
+/* Keep the dialog opaque from the first frame. Fading the whole overlay
+   also fades its text against the underlying page, making contrast vary. */
+.modal-overlay {
+  animation: none;
+}
+.lesson-modal .text-button {
+  color: var(--theme-green-text, #415b39);
+}
