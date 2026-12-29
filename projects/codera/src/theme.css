@@ -295,3 +295,103 @@
 :root[data-theme="dark"] .lesson-segments button.current {
   background: #b2e0b8;
 }
+
+/* Active recall stays readable in both palettes and fits phone screens. */
+.review-hero,
+.review-empty {
+  background: var(--theme-green-surface, #eef6eb);
+  color: var(--heading);
+  border: 1px solid var(--theme-border-green, #d7e7d7);
+  border-radius: 16px;
+  padding: 26px;
+  margin: 0 0 28px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.review-hero > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.review-emblem {
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--theme-green-accent, #d8ead6);
+  color: var(--green);
+}
+.review-kicker {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+.review-hero h2,
+.review-empty h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  margin: 5px 0;
+  line-height: 1.25;
+}
+.review-hero p,
+.review-empty p,
+.review-list small {
+  color: var(--theme-muted, #526b55);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.review-empty {
+  flex-direction: column;
+  text-align: center;
+  padding: 44px 24px;
+}
+.review-empty p {
+  max-width: 450px;
+}
+.review-list small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.review-list > button > span.review-tag {
+  color: var(--green);
+  font-weight: 650;
+}
+.review-hint {
+  margin-bottom: 14px;
+}
+@media (max-width: 640px) {
+  .review-hero {
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 17px;
+  }
+  .review-emblem {
+    width: 52px;
+    height: 52px;
+  }
+  .review-hero > button {
+    width: 100%;
+  }
+  .review-list > button > span.review-tag {
+    display: none;
+  }
+}
+
+/* Contrast corrections also benefit ordinary lessons. */
+.lesson-top > span,
+.lesson-label,
+.lesson-concept,
+.lesson-code,
+.lesson-options > button,
+.lesson-options > button > span {
+  color: var(--theme-green-text, #415b39);
+}
+.lesson-label > span:last-child {
+  color: var(--theme-warm-text, #6c541b);
+}
+.review-list strong {
+  margin-bottom: 3px;
+}

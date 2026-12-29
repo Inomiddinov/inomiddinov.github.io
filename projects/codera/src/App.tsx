@@ -47,7 +47,7 @@ import { runCode } from "./runner";
 import "./App.css";
 import "./theme.css";
 
-type Page = "home" | "courses" | "practice" | "achievements";
+type Page = "home" | "courses" | "practice" | "review" | "achievements";
 const navItems: { id: Page; label: string; en: string; icon: LucideIcon }[] = [
   { id: "home", label: "Bosh sahifa", en: "Home", icon: Home },
   {
@@ -55,6 +55,12 @@ const navItems: { id: Page; label: string; en: string; icon: LucideIcon }[] = [
     label: "Barcha kurslar",
     en: "All courses",
     icon: LayoutGrid,
+  },
+  {
+    id: "review",
+    label: "Takrorlash markazi",
+    en: "Review center",
+    icon: RotateCcw,
   },
   { id: "practice", label: "Kod maydoni", en: "Code playground", icon: Code2 },
   {
@@ -65,7 +71,9 @@ const navItems: { id: Page; label: string; en: string; icon: LucideIcon }[] = [
   },
 ];
 const getPage = (): Page =>
-  ["courses", "practice", "achievements"].includes(location.hash.slice(1))
+  ["courses", "practice", "review", "achievements"].includes(
+    location.hash.slice(1),
+  )
     ? (location.hash.slice(1) as Page)
     : "home";
 const uzStarter =
@@ -258,7 +266,9 @@ function App() {
   const [active, setActive] = useState<{
     course: Course;
     index: number;
+    review: boolean;
   } | null>(null);
+  const [showHint, setShowHint] = useState(false);
   const [choice, setChoice] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [settings, setSettings] = useState(false);
@@ -325,6 +335,15 @@ function App() {
     0,
     recommended.lessons.findIndex(
       (_, i) => !completed.includes(lessonKey(recommended, i)),
+    ),
+  );
+  const reviewLessons = progress.review.flatMap((key) =>
+    courses.flatMap((course) =>
+      course.lessons.flatMap((lesson, index) =>
+        lessonKey(course, index) === key
+          ? [{ course, index, lesson, key }]
+          : [],
+      ),
     ),
   );
   const conceptLessons = courses.flatMap((course) =>
@@ -412,13 +431,14 @@ function App() {
       returnFocus.current?.focus();
     };
   }, [active, settings]);
-  function openLesson(course: Course, index?: number) {
+  function openLesson(course: Course, index?: number, review = false) {
     const next =
       index ??
       course.lessons.findIndex(
         (_, i) => !completed.includes(lessonKey(course, i)),
       );
-    setActive({ course, index: next < 0 ? 0 : next });
+    setActive({ course, index: next < 0 ? 0 : next, review });
+    setShowHint(false);
     setChoice(null);
     setChecked(false);
   }
@@ -439,8 +459,21 @@ function App() {
   function checkAnswer() {
     if (active && choice !== null) {
       setChecked(true);
-      if (choice === active.course.lessons[active.index].answer)
-        award(lessonKey(active.course, active.index));
+      const key = lessonKey(active.course, active.index);
+      const correct = choice === active.course.lessons[active.index].answer;
+      if (correct) {
+        award(key);
+        if (active.review) {
+          setProgress((p) => ({
+            ...p,
+            review: p.review.filter((item) => item !== key),
+          }));
+        }
+      } else {
+        setProgress((p) =>
+          p.review.includes(key) ? p : { ...p, review: [...p.review, key] },
+        );
+      }
     }
   }
   const currentLesson = active?.course.lessons[active.index];
@@ -910,6 +943,38 @@ function App() {
                       </button>
                     </section>
                   )}
+                  {reviewLessons.length > 0 && (
+                    <section className="quick-concept review-home">
+                      <div className="quick-concept-icon">
+                        <RotateCcw size={22} aria-hidden="true" />
+                      </div>
+                      <div className="quick-concept-copy">
+                        <span>
+                          {t("BILIMNI MUSTAHKAMLASH", "MAKE KNOWLEDGE STICK")} ·{" "}
+                          {reviewLessons.length}
+                        </span>
+                        <h2>
+                          {t(
+                            "Xatolardan o‘rganing",
+                            "Learn from your mistakes",
+                          )}
+                        </h2>
+                        <p>
+                          {t(
+                            "Oldin qiynalgan savollarga qayting.",
+                            "Revisit questions you found difficult.",
+                          )}
+                        </p>
+                      </div>
+                      <button
+                        className="primary-button"
+                        onClick={() => go("review")}
+                      >
+                        {t("Takrorlash", "Review mistakes")}{" "}
+                        <ArrowRight size={16} />
+                      </button>
+                    </section>
+                  )}
                   <section className="courses-section">
                     <div className="section-title">
                       <h2>
@@ -1231,6 +1296,119 @@ function App() {
                   {t("Boshlash", "Get started")} <ArrowRight size={17} />
                 </button>
               </div>
+            </>
+          )}
+          {page === "review" && (
+            <>
+              <div className="page-heading">
+                <span className="greeting">
+                  {t(
+                    "XATOLAR — O‘RGANISH IMKONIYATI",
+                    "MISTAKES ARE LEARNING OPPORTUNITIES",
+                  )}
+                </span>
+                <h1>
+                  {t(
+                    "O‘rganganlaringizni takrorlang",
+                    "Review what you learned",
+                  )}
+                </h1>
+                <p>
+                  {t(
+                    "Darslarda xato javob bergan savollaringiz avtomatik saqlanadi. Xotirangizni sinang va kerak bo‘lsa yordam oling.",
+                    "Missed lesson questions are saved automatically. Test your memory and use a hint when needed.",
+                  )}
+                </p>
+              </div>
+              {reviewLessons.length ? (
+                <>
+                  <section className="review-hero">
+                    <div className="review-emblem">
+                      <RotateCcw size={32} aria-hidden="true" />
+                    </div>
+                    <div>
+                      <span className="review-kicker">
+                        {t("SHAXSIY TAKRORLASH", "PERSONAL REVIEW")}
+                      </span>
+                      <h2>
+                        {reviewLessons.length}{" "}
+                        {t(
+                          "savol tayyor",
+                          reviewLessons.length === 1
+                            ? "question ready"
+                            : "questions ready",
+                        )}
+                      </h2>
+                      <p>
+                        {t(
+                          "Har bir muvaffaqiyatli takrorlash savolni ro‘yxatdan olib tashlaydi.",
+                          "Each correct review removes that question from your list.",
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      className="primary-button"
+                      onClick={() =>
+                        openLesson(
+                          reviewLessons[0].course,
+                          reviewLessons[0].index,
+                          true,
+                        )
+                      }
+                    >
+                      {t("Takrorlashni boshlash", "Start review")}{" "}
+                      <ArrowRight size={16} />
+                    </button>
+                  </section>
+                  <div className="section-title">
+                    <h2>
+                      {t("Takrorlanadigan savollar", "Questions to revisit")}
+                    </h2>
+                  </div>
+                  <div className="course-progress-list review-list">
+                    {reviewLessons.map(({ course, index, lesson, key }) => (
+                      <button
+                        key={key}
+                        onClick={() => openLesson(course, index, true)}
+                      >
+                        <span className={`continue-icon ${course.color}`}>
+                          {course.symbol}
+                        </span>
+                        <span>
+                          <strong>{lesson.title}</strong>
+                          <small>{course.title}</small>
+                        </span>
+                        <span className="review-tag">
+                          {t("Takrorlang", "Review")}
+                        </span>
+                        <ChevronRight size={18} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <section className="review-empty">
+                  <div className="review-emblem">
+                    <CheckCheck size={38} aria-hidden="true" />
+                  </div>
+                  <h2>
+                    {t("Hozircha takrorlash tugadi!", "You're caught up!")}
+                  </h2>
+                  <p>
+                    {t(
+                      "Keyingi darslarda qiyin bo‘lgan savollar shu yerda paydo bo‘ladi. Har bir xato yangi imkoniyat.",
+                      "Questions you find difficult in future lessons will appear here. Every mistake is a chance to learn.",
+                    )}
+                  </p>
+                  <button
+                    className="primary-button"
+                    onClick={() => openLesson(recommended)}
+                  >
+                    {t("O‘rganishni davom ettirish", "Continue learning")}{" "}
+                    <ArrowRight size={16} />
+                  </button>
+                </section>
+              )}
             </>
           )}
           {page === "practice" && (
@@ -1589,7 +1767,10 @@ function App() {
             aria-labelledby="lesson-title"
           >
             <div className="lesson-top">
-              <span>{active.course.title}</span>
+              <span>
+                {active.review ? t("Takrorlash", "Review") + " · " : ""}
+                {active.course.title}
+              </span>
               <button
                 className="icon-button"
                 onClick={() => setActive(null)}
@@ -1598,55 +1779,92 @@ function App() {
                 <X size={21} />
               </button>
             </div>
-            <div className="lesson-picker">
-              <label htmlFor="lesson-select">
-                {t("Darsni tanlash", "Choose a lesson")}
-              </label>
-              <select
-                id="lesson-select"
-                value={active.index}
-                onChange={(e) =>
-                  openLesson(active.course, Number(e.target.value))
-                }
-              >
-                {active.course.lessons.map((lesson, index) => (
-                  <option key={index} value={index}>
-                    {index + 1}. {lesson.title}
-                    {completed.includes(lessonKey(active.course, index))
-                      ? " ✓"
-                      : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="lesson-segments">
-              {active.course.lessons.map((l, i) => (
-                <button
-                  key={l.title}
-                  aria-label={
-                    language === "uz"
-                      ? `${i + 1}-dars: ${l.title}`
-                      : `Lesson ${i + 1}: ${l.title}`
-                  }
-                  title={l.title}
-                  aria-current={i === active.index ? "step" : undefined}
-                  className={`${completed.includes(lessonKey(active.course, i)) ? "done" : ""} ${i === active.index ? "current" : ""}`}
-                  onClick={() => openLesson(active.course, i)}
-                />
-              ))}
-            </div>
+            {!active.review && (
+              <>
+                <div className="lesson-picker">
+                  <label htmlFor="lesson-select">
+                    {t("Darsni tanlash", "Choose a lesson")}
+                  </label>
+                  <select
+                    id="lesson-select"
+                    value={active.index}
+                    onChange={(e) =>
+                      openLesson(active.course, Number(e.target.value))
+                    }
+                  >
+                    {active.course.lessons.map((lesson, index) => (
+                      <option key={index} value={index}>
+                        {index + 1}. {lesson.title}
+                        {completed.includes(lessonKey(active.course, index))
+                          ? " ✓"
+                          : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="lesson-segments">
+                  {active.course.lessons.map((l, i) => (
+                    <button
+                      key={l.title}
+                      aria-label={
+                        language === "uz"
+                          ? `${i + 1}-dars: ${l.title}`
+                          : `Lesson ${i + 1}: ${l.title}`
+                      }
+                      title={l.title}
+                      aria-current={i === active.index ? "step" : undefined}
+                      className={`${completed.includes(lessonKey(active.course, i)) ? "done" : ""} ${i === active.index ? "current" : ""}`}
+                      onClick={() => openLesson(active.course, i)}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
             <div className="lesson-content">
               <div className="lesson-label">
                 <span>
-                  {active.index + 1} / {active.course.lessons.length}{" "}
-                  {t("DARS", "LESSON")}
+                  {active.review ? (
+                    t("XOTIRANI SINANG", "TEST YOUR MEMORY")
+                  ) : (
+                    <>
+                      {active.index + 1} / {active.course.lessons.length}{" "}
+                      {t("DARS", "LESSON")}
+                    </>
+                  )}
                 </span>
                 <span>
-                  <Zap size={14} /> 20 XP
+                  {active.review ? (
+                    <>
+                      <RotateCcw size={14} /> {t("Takrorlash", "Review")}
+                    </>
+                  ) : (
+                    <>
+                      <Zap size={14} /> 20 XP
+                    </>
+                  )}
                 </span>
               </div>
               <h2 id="lesson-title">{currentLesson.title}</h2>
-              <p className="lesson-concept">{currentLesson.concept}</p>
+              {active.review && (
+                <button
+                  className="text-button review-hint"
+                  aria-expanded={showHint}
+                  aria-controls="lesson-hint"
+                  onClick={() => setShowHint((shown) => !shown)}
+                >
+                  <Lightbulb size={16} aria-hidden="true" />{" "}
+                  {showHint
+                    ? t("Yordamni yashirish", "Hide hint")
+                    : t("Yordamni ko‘rish", "Show hint")}
+                </button>
+              )}
+              <p
+                id="lesson-hint"
+                className="lesson-concept"
+                hidden={active.review && !showHint}
+              >
+                {currentLesson.concept}
+              </p>
               {currentLesson.code.trim() ? (
                 <pre className="lesson-code">
                   <code>{currentLesson.code}</code>
@@ -1667,7 +1885,7 @@ function App() {
                   </div>
                 </div>
               )}
-              {lessonRuntime && (
+              {lessonRuntime && !active.review && (
                 <button
                   className="lesson-try-code text-button"
                   disabled={running}
@@ -1687,24 +1905,30 @@ function App() {
               )}
               <h3>{currentLesson.question}</h3>
               <div className="lesson-options">
-                {currentLesson.options.map((option, i) => (
-                  <button
-                    key={option}
-                    disabled={checked && choice === currentLesson.answer}
-                    aria-pressed={choice === i}
-                    className={`${choice === i ? "selected" : ""} ${checked && choice === i ? (i === currentLesson.answer ? "answer-correct" : "answer-wrong") : ""}`}
-                    onClick={() => {
-                      setChoice(i);
-                      setChecked(false);
-                    }}
-                  >
-                    <span>{String.fromCharCode(65 + i)}</span>
-                    {option}
-                    {checked && choice === i && i === currentLesson.answer && (
-                      <Check size={18} />
-                    )}
-                  </button>
-                ))}
+                {(active.review
+                  ? [...currentLesson.options.keys()].slice(1).concat(0)
+                  : [...currentLesson.options.keys()]
+                ).map((i, displayIndex) => {
+                  const option = currentLesson.options[i];
+                  return (
+                    <button
+                      key={option}
+                      disabled={checked && choice === currentLesson.answer}
+                      aria-pressed={choice === i}
+                      className={`${choice === i ? "selected" : ""} ${checked && choice === i ? (i === currentLesson.answer ? "answer-correct" : "answer-wrong") : ""}`}
+                      onClick={() => {
+                        setChoice(i);
+                        setChecked(false);
+                      }}
+                    >
+                      <span>{String.fromCharCode(65 + displayIndex)}</span>
+                      {option}
+                      {checked &&
+                        choice === i &&
+                        i === currentLesson.answer && <Check size={18} />}
+                    </button>
+                  );
+                })}
               </div>
               {checked && (
                 <div
@@ -1725,23 +1949,53 @@ function App() {
                   <p>
                     {choice === currentLesson.answer
                       ? currentLesson.explanation
-                      : t(
-                          "Yuqoridagi tushuntirish va kod qatorlarini diqqat bilan o‘qing. Boshqa javobni tanlashingiz mumkin.",
-                          "Read the explanation and code carefully. You can choose another answer.",
-                        )}
+                      : active.review
+                        ? t(
+                            "Yordamdan foydalaning va yana urinib ko‘ring.",
+                            "Use the hint and try again.",
+                          )
+                        : t(
+                            "Yuqoridagi tushuntirish va kod qatorlarini diqqat bilan o‘qing. Boshqa javobni tanlashingiz mumkin.",
+                            "Read the explanation and code carefully. You can choose another answer.",
+                          )}
                   </p>
                 </div>
               )}
             </div>
             <div className="lesson-bottom">
-              <button
-                className="text-button"
-                disabled={active.index === 0}
-                onClick={() => openLesson(active.course, active.index - 1)}
-              >
-                <ChevronLeft size={16} /> {t("Oldingi", "Previous")}
-              </button>
-              {checked && choice === currentLesson.answer ? (
+              {active.review ? (
+                <button className="text-button" onClick={() => setActive(null)}>
+                  <ChevronLeft size={16} />{" "}
+                  {t("Ro‘yxatga qaytish", "Back to list")}
+                </button>
+              ) : (
+                <button
+                  className="text-button"
+                  disabled={active.index === 0}
+                  onClick={() => openLesson(active.course, active.index - 1)}
+                >
+                  <ChevronLeft size={16} /> {t("Oldingi", "Previous")}
+                </button>
+              )}
+              {checked && choice === currentLesson.answer && active.review ? (
+                <button
+                  className="primary-button"
+                  onClick={() => {
+                    if (reviewLessons.length)
+                      openLesson(
+                        reviewLessons[0].course,
+                        reviewLessons[0].index,
+                        true,
+                      );
+                    else setActive(null);
+                  }}
+                >
+                  {reviewLessons.length
+                    ? t("Keyingi savol", "Next review")
+                    : t("Takrorlashni yakunlash", "Finish review")}{" "}
+                  <ArrowRight size={17} />
+                </button>
+              ) : checked && choice === currentLesson.answer ? (
                 <button
                   className="primary-button"
                   onClick={() => {

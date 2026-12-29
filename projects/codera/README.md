@@ -11,6 +11,7 @@ Dasturlashni amalda o‘rganish uchun o‘zbekcha va inglizcha interaktiv veb il
 - **5 yo‘nalish, 92 dars:** JavaScript, Python, HTML/CSS, algoritmlar va ma’lumotlar. Har bir darsda tushuntirish, savol va javob izohi bor. 24 ta mantiqiy va konseptual darsda kod yozish shart emas; qolganlarida misollarni o‘qib javob tanlash mumkin.
 - **Haqiqiy kod maydoni:** JavaScript (browser engine), Python (Pyodide WebAssembly), SQL (SQLite WebAssembly / sql.js) va HTML/CSS (sandboxed live preview). Har tilning alohida kod qoralamasi bor; Ctrl+Enter bilan bajariladi. JavaScript 2 soniya, Python/SQL kod bajarilishi 3 soniya bilan chegaralanadi; dvigatelni yuklash uchun 45 soniya ajratiladi.
 - **Shaxsiy rivojlanish:** XP, kunlik maqsad, haftalik faoliyat, o‘rganish davomiyligi va ochiladigan yutuqlar. Haftaning har kuni boshqa savol beriladi; takroriy javob uchun XP qayta berilmaydi.
+- **Takrorlash markazi:** Darsdagi xato javoblar lokal ro‘yxatga qo‘shiladi; foydalanuvchi tushuntirishni yashirgan holda qayta javob beradi, kerak bo‘lsa yordamni ochadi. To‘g‘ri qayta javob savolni ro‘yxatdan olib tashlaydi, avval olingan XP takroran berilmaydi.
 - **Kurs katalogi:** kategoriya filtri, qidiruv va kursdan davom etish.
 - **Ikki til va ikki tema:** O‘zbekcha/English, Light/Dark rejimlari saqlanadi; XP va dars progressi tilga bog‘liq emas.
 - **Moslashuvchan dizayn:** telefon, planshet va kompyuter, klaviatura navigatsiyasi, fokus boshqaruvi, dialoglar va kamaytirilgan animatsiya rejimi.
@@ -24,7 +25,7 @@ npm ci
 npm run dev -- --host 0.0.0.0 --port 3000
 ```
 
-Terminal ko‘rsatgan manzilni oching. Sahifalar: `/#home`, `/#courses`, `/#practice`, `/#achievements`.
+Terminal ko‘rsatgan manzilni oching. Sahifalar: `/#home`, `/#courses`, `/#practice`, `/#review`, `/#achievements`.
 
 ```sh
 npm run build    # dist/ ichiga production build
@@ -52,7 +53,7 @@ Bu ishlaydigan **frontend MVP**. Profil, natijalar, til, tema va kod qoralamalar
 
 ## English summary
 
-Codera offers 92 original interactive lessons in five tracks, available in Uzbek and English, including 24 code-free concept activities. It has persistent dark/light themes and per-language drafts. JavaScript, Python, and SQLite SQL run in browser workers; HTML/CSS renders in a script-free local preview. No paid API or backend account is needed. Interactive Python stdin and additional external Python packages are not bundled. Progress remains in the current browser.
+Codera offers 92 original interactive lessons in five tracks, available in Uzbek and English, including 24 code-free concept activities. It has persistent dark/light themes and per-language drafts. JavaScript, Python, and SQLite SQL run in browser workers; HTML/CSS renders in a script-free local preview. No paid API or backend account is needed. Interactive Python stdin and additional external Python packages are not bundled. A persistent review center collects missed lesson questions for active recall, with optional hints and no duplicate XP. Progress remains in the current browser.
 
 Statik fayllarni qo‘llaydigan hosting uchun `npm run build` dan keyin `dist/` papkasini ishlating. `base: './'` va hash navigatsiya ichki papkaga joylashni ham qo‘llaydi.
 

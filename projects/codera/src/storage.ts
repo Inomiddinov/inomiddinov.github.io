@@ -4,12 +4,14 @@ const validLessons = new Set(
 );
 export type Progress = {
   completed: string[];
+  review: string[];
   activity: Record<string, number>;
   goal: number;
   name: string;
 };
 const fallback: Progress = {
   completed: [],
+  review: [],
   activity: {},
   goal: 3,
   name: "Do‘stim",
@@ -28,6 +30,16 @@ export function readProgress(): Progress {
           ),
         ),
       ],
+      review: Array.isArray(value.review)
+        ? [
+            ...new Set<string>(
+              value.review.filter(
+                (key: unknown): key is string =>
+                  typeof key === "string" && validLessons.has(key),
+              ),
+            ),
+          ]
+        : [],
       activity: Object.fromEntries(
         Object.entries(value.activity || {}).filter(
           (entry): entry is [string, number] =>

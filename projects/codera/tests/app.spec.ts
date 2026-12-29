@@ -534,3 +534,193 @@ test("concept-only lessons can be completed by choosing an answer without code",
   await dialog.getByRole("button", { name: "Tekshirish", exact: true }).click();
   await expect(dialog.getByRole("status")).toContainText("Ajoyib");
 });
+
+test("missed answers create a persistent bilingual review queue", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Birinchi darsni boshlash", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "D Xatolik", exact: true }).click();
+  await dialog.getByRole("button", { name: "Tekshirish", exact: true }).click();
+  await dialog
+    .getByRole("button", { name: "A Salom, dunyo!", exact: true })
+    .click();
+  await dialog.getByRole("button", { name: "Tekshirish", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".review-home")).toContainText("1");
+  await page.reload();
+  await page.getByRole("button", { name: "English", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Review center", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Review what you learned" }),
+  ).toBeVisible();
+  await expect(page.locator(".review-list")).toContainText("Hello, world!");
+  await page.getByRole("button", { name: "Start review", exact: true }).click();
+  await expect(
+    dialog.getByRole("heading", { name: "Hello, world!" }),
+  ).toBeVisible();
+  await expect(dialog.locator(".lesson-concept")).not.toBeVisible();
+  await dialog.getByRole("button", { name: "Show hint", exact: true }).click();
+  await expect(dialog.locator(".lesson-concept")).toBeVisible();
+  const hideHint = dialog.getByRole("button", {
+    name: "Hide hint",
+    exact: true,
+  });
+  await expect(hideHint).toBeFocused();
+  await expect(hideHint).toHaveAttribute("aria-expanded", "true");
+  await hideHint.click();
+  await expect(dialog.locator(".lesson-concept")).not.toBeVisible();
+  await dialog.getByRole("button", { name: "Show hint", exact: true }).click();
+  await dialog.getByRole("button", { name: /error$/i }).click();
+  await dialog
+    .getByRole("button", { name: "Check answer", exact: true })
+    .click();
+  await expect(dialog.getByRole("status")).toContainText("Good try");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".review-list")).toContainText("Hello, world!");
+  await page.getByRole("button", { name: "Start review", exact: true }).click();
+  await dialog.getByRole("button", { name: /Hello, world!$/ }).click();
+  await dialog
+    .getByRole("button", { name: "Check answer", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Finish review", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "You're caught up!" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "You're caught up!" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "My achievements", exact: true })
+    .click();
+  await expect(page.locator(".achievement-stat").first()).toContainText("20");
+});
+
+test("review data is deduplicated and unknown keys are ignored", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "codera-progress",
+      JSON.stringify({
+        completed: ["javascript-0"],
+        activity: {},
+        goal: 3,
+        name: "Learner",
+        review: [
+          "javascript-0",
+          "javascript-0",
+          "python-0",
+          "nonexistent",
+          null,
+        ],
+      }),
+    ),
+  );
+  await page.goto("/#review");
+  await expect(page.locator(".review-list > button")).toHaveCount(2);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(
+    page.getByRole("heading", { name: "O‘rganganlaringizni takrorlang" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+});
+
+test("review page and review modal meet accessibility checks in both themes", async ({
+  page,
+}) => {
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "codera-progress",
+      JSON.stringify({
+        completed: [],
+        activity: {},
+        goal: 3,
+        name: "Learner",
+        review: ["javascript-0"],
+      }),
+    ),
+  );
+  await page.goto("/#review");
+  for (const dark of [false, true]) {
+    if (dark)
+      await page
+        .getByRole("button", { name: "Qorong‘i rejim", exact: true })
+        .click();
+    for (const modal of [false, true]) {
+      if (modal)
+        await page
+          .getByRole("button", { name: "Takrorlashni boshlash", exact: true })
+          .click();
+      const result = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(
+        result.violations.map((v) => ({
+          id: v.id,
+          nodes: v.nodes.map((n) => n.target),
+        })),
+      ).toEqual([]);
+      if (modal) await page.keyboard.press("Escape");
+    }
+  }
+});
+
+test("review advances through the queue and awards an unfinished lesson only once", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("codera-language", "en");
+    localStorage.setItem(
+      "codera-progress",
+      JSON.stringify({
+        completed: ["javascript-0"],
+        activity: {},
+        goal: 3,
+        name: "Learner",
+        review: ["javascript-0", "python-0"],
+      }),
+    );
+  });
+  await page.goto("/#review");
+  await page.getByRole("button", { name: "Start review", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Hello, world!$/ }).click();
+  await dialog
+    .getByRole("button", { name: "Check answer", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Next review", exact: true })
+    .click();
+  await expect(
+    dialog.getByRole("heading", { name: "Your first Python code" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: /14$/ }).click();
+  await dialog
+    .getByRole("button", { name: "Check answer", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Finish review", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "You're caught up!" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "My achievements", exact: true })
+    .click();
+  await expect(page.locator(".achievement-stat").first()).toContainText("40");
+  await expect(page.locator(".achievement-stat").nth(1)).toContainText("2");
+});
