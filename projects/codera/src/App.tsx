@@ -44,10 +44,19 @@ import { englishCourses, getEnglishDailyChallenge } from "./data.en";
 import type { Course } from "./data";
 import { readProgress, streak, todayKey } from "./storage";
 import { runCode } from "./runner";
+import { Missions } from "./MissionLab";
+import { PuzzleLab } from "./PuzzleLab";
 import "./App.css";
 import "./theme.css";
 
-type Page = "home" | "courses" | "practice" | "review" | "achievements";
+type Page =
+  | "home"
+  | "courses"
+  | "practice"
+  | "review"
+  | "missions"
+  | "puzzles"
+  | "achievements";
 const navItems: { id: Page; label: string; en: string; icon: LucideIcon }[] = [
   { id: "home", label: "Bosh sahifa", en: "Home", icon: Home },
   {
@@ -62,6 +71,18 @@ const navItems: { id: Page; label: string; en: string; icon: LucideIcon }[] = [
     en: "Review center",
     icon: RotateCcw,
   },
+  {
+    id: "missions",
+    label: "Kod missiyalari",
+    en: "Coding missions",
+    icon: Target,
+  },
+  {
+    id: "puzzles",
+    label: "Kod boshqotirmalari",
+    en: "Code puzzles",
+    icon: Braces,
+  },
   { id: "practice", label: "Kod maydoni", en: "Code playground", icon: Code2 },
   {
     id: "achievements",
@@ -71,9 +92,14 @@ const navItems: { id: Page; label: string; en: string; icon: LucideIcon }[] = [
   },
 ];
 const getPage = (): Page =>
-  ["courses", "practice", "review", "achievements"].includes(
-    location.hash.slice(1),
-  )
+  [
+    "courses",
+    "practice",
+    "review",
+    "missions",
+    "puzzles",
+    "achievements",
+  ].includes(location.hash.slice(1))
     ? (location.hash.slice(1) as Page)
     : "home";
 const uzStarter =
@@ -943,6 +969,35 @@ function App() {
                       </button>
                     </section>
                   )}
+                  <section className="quick-concept">
+                    <div className="quick-concept-icon">
+                      <Terminal size={22} aria-hidden="true" />
+                    </div>
+                    <div className="quick-concept-copy">
+                      <span>
+                        {t("AMALIY DASTURLASH", "HANDS-ON CODING")} · PYTHON
+                      </span>
+                      <h2>
+                        {t(
+                          "Kod bilan missiyalarni bajaring",
+                          "Solve coding missions",
+                        )}
+                      </h2>
+                      <p>
+                        {t(
+                          "Funksiyalar yozing va natijalarni tekshiring.",
+                          "Write functions and check your results.",
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      className="primary-button"
+                      onClick={() => go("missions")}
+                    >
+                      {t("Missiyalarni ochish", "Open missions")}{" "}
+                      <ArrowRight size={16} />
+                    </button>
+                  </section>
                   {reviewLessons.length > 0 && (
                     <section className="quick-concept review-home">
                       <div className="quick-concept-icon">
@@ -1411,6 +1466,8 @@ function App() {
               )}
             </>
           )}
+          {page === "missions" && <Missions language={language} />}
+          {page === "puzzles" && <PuzzleLab language={language} />}
           {page === "practice" && (
             <>
               <div className="page-heading">

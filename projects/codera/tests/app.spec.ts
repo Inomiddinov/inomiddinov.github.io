@@ -743,3 +743,285 @@ test("review advances through the queue and awards an unfinished lesson only onc
   await expect(page.locator(".achievement-stat").first()).toContainText("40");
   await expect(page.locator(".achievement-stat").nth(1)).toContainText("2");
 });
+
+test("coding missions check real Python return values and remember progress", async ({
+  page,
+}) => {
+  test.setTimeout(110_000);
+  await page.addInitScript(() => {
+    localStorage.setItem("codera-language", "en");
+  });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Open missions", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Coding missions" }),
+  ).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("0 / 3");
+  await page.getByRole("button", { name: "Show hint", exact: true }).click();
+  await expect(page.getByText(/at least includes the boundary/i)).toBeVisible();
+  const editor = page.getByRole("textbox", { name: "Mission code" });
+  const check = page.getByRole("button", { name: "Check code", exact: true });
+  await editor.fill(
+    "def passing_scores(scores, minimum):\n    return [x for x in scores if x > minimum]",
+  );
+  await check.click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "2 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByTestId("mission-case").first()).toContainText("[90]");
+  await editor.fill(
+    "def passing_scores(scores, minimum):\n    print([x for x in scores if x >= minimum])",
+  );
+  await check.click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "0 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByTestId("mission-case").first()).toContainText("None");
+  const correct =
+    "def passing_scores(scores, minimum):\n    return [x for x in scores if x >= minimum]";
+  await editor.fill(correct);
+  await check.click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "3 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByRole("status")).toContainText("1 / 3 completed");
+  await page.getByRole("button", { name: /Even number sum/ }).click();
+  await expect(editor).toHaveValue(/def sum_evens/);
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("1 / 3 completed");
+  await expect(editor).toHaveValue(correct);
+  await page.getByRole("button", { name: /Even number sum/ }).click();
+  await editor.fill(
+    "def sum_evens(numbers):\n    return sum(n for n in numbers if n % 2 == 0)",
+  );
+  await check.click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "3 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByRole("status")).toContainText("2 / 3 completed");
+});
+
+test("coding missions fit mobile and support Uzbek and both themes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/#missions");
+  await expect(
+    page.getByRole("heading", { name: "Kod missiyalari" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("textbox", { name: "Missiya kodi" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  for (const dark of [false, true]) {
+    if (dark)
+      await page
+        .getByRole("button", { name: "Qorong‘i rejim", exact: true })
+        .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      dark ? "dark" : "light",
+    );
+    const analysis = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      analysis.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => ({
+          target: n.target,
+          summary: n.failureSummary,
+        })),
+      })),
+    ).toEqual([]);
+  }
+});
+
+test("fruit mission handles syntax errors, empty collections and duplicate counts", async ({
+  page,
+}) => {
+  test.setTimeout(110_000);
+  await page.addInitScript(() => {
+    localStorage.setItem("codera-language", "en");
+    localStorage.setItem(
+      "codera-mission-completed",
+      JSON.stringify(["passing-scores", "passing-scores", "unknown", null]),
+    );
+  });
+  await page.goto("/#missions");
+  await expect(page.getByRole("status")).toContainText("1 / 3 completed");
+  await page.getByRole("button", { name: /Fruit counter/ }).click();
+  const editor = page.getByRole("textbox", { name: "Mission code" });
+  await editor.fill("def count_fruits(fruits)\n    return {}");
+  await page.getByRole("button", { name: "Check code", exact: true }).click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "0 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByTestId("mission-case").first()).toContainText(
+    "SyntaxError",
+  );
+  await editor.fill(
+    "def count_fruits(fruits):\n    counts = {}\n    for fruit in fruits:\n        counts[fruit] = counts.get(fruit, 0) + 1\n    return counts",
+  );
+  await page.getByRole("button", { name: "Check code", exact: true }).click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "3 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByRole("status")).toContainText("2 / 3 completed");
+  await page.getByRole("button", { name: "Check code", exact: true }).click();
+  await expect(page.getByTestId("mission-summary")).toHaveText(
+    "3 / 3 examples passed",
+    { timeout: 55_000 },
+  );
+  await expect(page.getByRole("status")).toContainText("2 / 3 completed");
+});
+
+test("code order puzzle supports keyboard placement, retry, hints and persistent completion", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("codera-language", "en"));
+  await page.goto("/#puzzles");
+  await expect(
+    page.getByRole("heading", { name: "Code puzzles" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("puzzle-progress")).toContainText("0 / 6");
+  const bank = page.getByTestId("puzzle-bank");
+  const answer = page.getByTestId("puzzle-answer");
+  const check = page.getByRole("button", { name: "Check order", exact: true });
+  await expect(check).toBeDisabled();
+  await page.getByRole("button", { name: "Show hint", exact: true }).click();
+  await expect(page.getByTestId("puzzle-hint")).toContainText("score");
+  await bank.getByRole("button", { name: /print\(bonus\)/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    answer.getByRole("button", { name: /print\(bonus\)/ }),
+  ).toBeVisible();
+  await expect(bank.getByRole("button").first()).toBeFocused();
+  await bank.getByRole("button", { name: /score = 72/ }).click();
+  await bank.getByRole("button", { name: /bonus = score/ }).click();
+  await check.click();
+  await expect(page.getByTestId("puzzle-feedback")).toContainText("Try again");
+  await expect(page.getByTestId("puzzle-progress")).toContainText("0 / 6");
+  await answer.getByRole("button", { name: /print\(bonus\)/ }).click();
+  await bank.getByRole("button", { name: /print\(bonus\)/ }).click();
+  await check.click();
+  await expect(page.getByTestId("puzzle-feedback")).toContainText("Correct!");
+  await expect(page.getByTestId("puzzle-progress")).toContainText("1 / 6");
+  await page.getByRole("button", { name: "Next puzzle", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Sum a list" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sum a list" })).toBeFocused();
+  await page.reload();
+  await expect(page.getByTestId("puzzle-progress")).toContainText("1 / 6");
+  await expect(page.getByRole("heading", { name: "Sum a list" })).toBeVisible();
+});
+
+test("code puzzles fit narrow mobile, render both themes and translate", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/#puzzles");
+  await expect(
+    page.getByRole("heading", { name: "Kod boshqotirmalari" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  const { default: AxeBuilder } = await import("@axe-core/playwright");
+  for (const dark of [false, true]) {
+    if (dark)
+      await page
+        .getByRole("button", { name: "Qorong‘i rejim", exact: true })
+        .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      dark ? "dark" : "light",
+    );
+    const r = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      r.violations.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((n) => ({
+          target: n.target,
+          summary: n.failureSummary,
+        })),
+      })),
+    ).toEqual([]);
+  }
+});
+
+test("all six code puzzles can be solved and replayed without duplicate progress", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("codera-language", "en"));
+  await page.goto("/#puzzles");
+  const cases = [
+    ["score = 72", "bonus = score + 8", "print(bonus)"],
+    ["total = 0", "for n in [1, 2, 3]:", "total += n", "print(total)"],
+    ["def square(n):", "return n * n", "answer = square(5)", "print(answer)"],
+    [
+      'const word = "hello";',
+      "const upper = word.toUpperCase();",
+      "console.log(upper);",
+    ],
+    [
+      'const fruits = ["apple", "pear"];',
+      'fruits.push("banana");',
+      "const count = fruits.length;",
+      "console.log(count);",
+    ],
+    [
+      "const double = (n) => n * 2;",
+      "const result = double(9);",
+      "console.log(result);",
+    ],
+  ];
+  const select = page.getByLabel("Choose a puzzle");
+  for (const [index, lines] of cases.entries()) {
+    await select.selectOption({ index });
+    for (const line of lines) {
+      await page
+        .getByTestId("puzzle-bank")
+        .getByRole("button")
+        .filter({ hasText: line })
+        .click();
+    }
+    await page
+      .getByRole("button", { name: "Check order", exact: true })
+      .click();
+    await expect(page.getByTestId("puzzle-feedback")).toContainText("Correct!");
+    await expect(page.getByTestId("puzzle-progress")).toContainText(
+      index + 1 + " / 6",
+    );
+  }
+  await expect(page.getByTestId("puzzle-feedback")).toContainText(
+    "All six puzzles completed",
+  );
+  await select.selectOption({ index: 0 });
+  for (const line of cases[0])
+    await page
+      .getByTestId("puzzle-bank")
+      .getByRole("button")
+      .filter({ hasText: line })
+      .click();
+  await page.getByRole("button", { name: "Check order", exact: true }).click();
+  await expect(page.getByTestId("puzzle-progress")).toContainText("6 / 6");
+  await page.reload();
+  await expect(page.getByTestId("puzzle-progress")).toContainText("6 / 6");
+});

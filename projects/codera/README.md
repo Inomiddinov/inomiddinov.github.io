@@ -25,7 +25,7 @@ npm ci
 npm run dev -- --host 0.0.0.0 --port 3000
 ```
 
-Terminal ko‘rsatgan manzilni oching. Sahifalar: `/#home`, `/#courses`, `/#practice`, `/#review`, `/#achievements`.
+Terminal ko‘rsatgan manzilni oching. Sahifalar: `/#home`, `/#courses`, `/#practice`, `/#review`, `/#missions`, `/#puzzles`, `/#achievements`.
 
 ```sh
 npm run build    # dist/ ichiga production build
@@ -58,3 +58,22 @@ Codera offers 92 original interactive lessons in five tracks, available in Uzbek
 Statik fayllarni qo‘llaydigan hosting uchun `npm run build` dan keyin `dist/` papkasini ishlating. `base: './'` va hash navigatsiya ichki papkaga joylashni ham qo‘llaydi.
 
 React · TypeScript · Vite · Pyodide · SQLite (sql.js) · Lucide · Playwright · axe-core
+
+### Coding missions
+
+Open **Coding missions** to practice three original Python functions (score
+filtering, even-number sums and fruit counting). Each mission runs the submitted
+function using the existing browser CPython runtime and shows the actual return
+value against three visible examples. Hints, independent drafts and a
+mission-completion count work in Uzbek and English. Mission progress is stored
+locally and does not alter lesson completion or lesson XP. These are formative
+examples, not hidden tests or a secure grading boundary.
+
+### Code puzzles
+
+The Code puzzles page has six original bilingual, no-typing activities: three
+Python and three JavaScript programs. Select shuffled lines to assemble a
+sequence, remove lines to retry, use a hint, and check the intended order.
+Each puzzle shows its target output and explains the program on success.
+Native buttons support keyboard and touch. Separate local completion keys
+prevent duplicate credit and preserve existing lessons, reviews, and missions.
