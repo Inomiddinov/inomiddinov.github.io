@@ -404,3 +404,9 @@
 .lesson-modal .text-button {
   color: var(--theme-green-text, #415b39);
 }
+
+/* Theme switching must not interpolate foreground and background through a
+   low-contrast intermediate state on the active navigation item. */
+.nav-item {
+  transition: none;
+}

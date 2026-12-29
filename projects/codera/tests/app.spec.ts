@@ -660,6 +660,22 @@ test("review page and review modal meet accessibility checks in both themes", as
       await page
         .getByRole("button", { name: "Qorong‘i rejim", exact: true })
         .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      dark ? "dark" : "light",
+    );
+    const activeNav = page.getByRole("button", {
+      name: "Takrorlash markazi",
+      exact: true,
+    });
+    await expect(activeNav).toHaveCSS(
+      "color",
+      dark ? "rgb(197, 241, 204)" : "rgb(36, 90, 67)",
+    );
+    await expect(activeNav).toHaveCSS(
+      "background-color",
+      dark ? "rgb(41, 61, 48)" : "rgb(234, 241, 230)",
+    );
     for (const modal of [false, true]) {
       if (modal)
         await page
@@ -671,7 +687,10 @@ test("review page and review modal meet accessibility checks in both themes", as
       expect(
         result.violations.map((v) => ({
           id: v.id,
-          nodes: v.nodes.map((n) => n.target),
+          nodes: v.nodes.map((n) => ({
+            target: n.target,
+            summary: n.failureSummary,
+          })),
         })),
       ).toEqual([]);
       if (modal) await page.keyboard.press("Escape");
