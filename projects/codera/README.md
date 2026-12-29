@@ -33,7 +33,7 @@ npm run lint     # statik tekshiruv
 npm test         # Playwright brauzer sinovlari
 ```
 
-Birinchi brauzer testi oldidan `npx playwright install chromium` buyrug‘ini bajaring. Muhitda `/usr/bin/chromium` bo‘lsa, testlar undan foydalanadi. Boshqa o‘rnatilgan brauzer yo‘li uchun `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` ni belgilang. GitHub Actions build, lint va brauzer sinovlarini avtomatik bajaradi.
+Birinchi brauzer testi oldidan `npx playwright install chromium` buyrug‘ini bajaring. Muhitda `/usr/bin/chromium` bo‘lsa, testlar undan foydalanadi. Boshqa o‘rnatilgan brauzer yo‘li uchun `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` ni belgilang. GitHub Actions build, lint va brauzer sinovlarini avtomatik bajaradi. npm test production build’ni tayyorlab, foydalanuvchi oqimlarini shu build’da, alohida runtime sinovlarini esa source serverda tekshiradi.
 
 ## Tuzilishi
 

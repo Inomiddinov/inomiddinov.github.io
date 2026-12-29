@@ -465,6 +465,10 @@ test("playground offers real Python, SQL and HTML/CSS runtimes with separate sav
 }) => {
   test.setTimeout(120_000);
   await page.goto("/#practice");
+  let unexpectedNavigations = 0;
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) unexpectedNavigations++;
+  });
   await page.getByRole("button", { name: "English", exact: true }).click();
   const tabs = page.getByRole("group", { name: "Programming language" });
   await tabs.getByRole("button", { name: "Python", exact: true }).click();
@@ -497,6 +501,7 @@ test("playground offers real Python, SQL and HTML/CSS runtimes with separate sav
   await expect(page.getByRole("textbox", { name: "Python code" })).toHaveValue(
     "print(6 * 7)",
   );
+  expect(unexpectedNavigations).toBe(0);
   await page.reload();
   await expect(page.getByRole("textbox", { name: "Python code" })).toHaveValue(
     "print(6 * 7)",
